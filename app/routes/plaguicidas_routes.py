@@ -85,8 +85,9 @@ def edit(id):
     form.load_catalog_choices()
 
     if request.method == 'GET':
-        form.manifestaciones.data = [m.id for m in notif.manifestaciones]
-        form.tratamientos.data = [t.id for t in notif.tratamientos]
+        initial_data = PlaguicidasService.get_notification_form_initial_data(notif)
+        form.manifestaciones.data = initial_data['manifestaciones']
+        form.tratamientos.data = initial_data['tratamientos']
 
     if form.validate_on_submit():
         try:

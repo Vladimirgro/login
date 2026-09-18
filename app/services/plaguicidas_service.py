@@ -20,6 +20,16 @@ class PlaguicidasService:
         }
 
     @staticmethod
+    def get_notification_form_initial_data(notif):
+        """Retorna los datos iniciales M:N formateados para poblar el formulario de edición."""
+        if not notif:
+            return {'manifestaciones': [], 'tratamientos': []}
+        return {
+            'manifestaciones': [m.id for m in notif.manifestaciones],
+            'tratamientos': [t.id for t in notif.tratamientos],
+        }
+
+    @staticmethod
     def get_all_paginated(page=1, per_page=10, filters=None):
         """Retorna notificaciones activas con paginación y filtros opcionales."""
         query = NotificacionPlaguicida.query.filter(NotificacionPlaguicida.activo == True)
