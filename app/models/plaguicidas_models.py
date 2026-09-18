@@ -111,20 +111,9 @@ class NotificacionPlaguicida(db.Model):
         self.fecha_notificacion_estado = value
 
     @property
-    def folio_num(self):
-        """Calcula el número consecutivo de folio entre las notificaciones activas."""
-        if not self.id:
-            return 1
-        count = db.session.query(db.func.count(NotificacionPlaguicida.id)).filter(
-            NotificacionPlaguicida.activo == True,
-            NotificacionPlaguicida.id <= self.id
-        ).scalar()
-        return count if count else 1
-
-    @property
     def folio(self):
-        """Devuelve el folio consecutivo formateado (ej. FOL-0001)."""
-        return f"FOL-{self.folio_num:04d}"
+        """Devuelve el folio inmutable derivado del ID único de la notificación."""
+        return f"FOL-{self.id:04d}" if self.id else "FOL-0000"
 
     def __repr__(self):
         return f'<NotificacionPlaguicida {self.folio} (ID {self.id}) - Edad: {self.edad} - Sexo: {self.sexo}>'
