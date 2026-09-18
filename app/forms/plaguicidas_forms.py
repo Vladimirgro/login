@@ -5,10 +5,7 @@ from wtforms import (
     TextAreaField, SelectMultipleField, widgets
 )
 from wtforms.validators import DataRequired, Optional, Length, NumberRange, ValidationError
-from app.models.municipio import Municipio
-from app.models.jurisdiccion import Jurisdiccion
-from app.models.institucion import Institucion
-from app.models.plaguicidas_models import Manifestacion, Tratamiento
+from app.models.plaguicidas_models import Manifestacion
 
 class MultiCheckboxField(SelectMultipleField):
     """Campo personalizado para renderizar selecciones múltiples como checkboxes."""
@@ -171,22 +168,29 @@ class PlaguicidaNotificacionForm(FlaskForm):
         validators=[Optional(), Length(max=1000, message='Las observaciones no pueden exceder 1000 caracteres.')]
     )
 
-    def load_catalog_choices(self):
-        """Poblar los selectores dinámicamente desde la base de datos."""
+    def load_catalog_choices(self, catalogs):
+        """Poblar los selectores dinámicamente desde el diccionario de catálogos proporcionado."""
+        catalogs = catalogs or {}
+        municipios = catalogs.get('municipios') or []
+        jurisdicciones = catalogs.get('jurisdicciones') or []
+        instituciones = catalogs.get('instituciones') or []
+        manifestaciones = catalogs.get('manifestaciones') or []
+        tratamientos = catalogs.get('tratamientos') or []
+
         self.municipio_id.choices = [(0, '-- Seleccione Municipio --')] + [
-            (m.id, m.nombre) for m in Municipio.query.filter_by(activo=True).order_by(Municipio.nombre).all()
+            (m.id, m.nombre) for m in municipios
         ]
         self.jurisdiccion_id.choices = [(0, '-- Seleccione Jurisdicción --')] + [
-            (j.id, j.nombre) for j in Jurisdiccion.query.filter_by(activo=True).order_by(Jurisdiccion.clave).all()
+            (j.id, j.nombre) for j in jurisdicciones
         ]
         self.institucion_id.choices = [(0, '-- Seleccione Institución --')] + [
-            (i.id, i.nombre) for i in Institucion.query.filter_by(activo=True).order_by(Institucion.nombre).all()
+            (i.id, i.nombre) for i in instituciones
         ]
         self.manifestaciones.choices = [
-            (m.id, m.nombre) for m in Manifestacion.query.filter_by(activo=True).order_by(Manifestacion.id).all()
+            (m.id, m.nombre) for m in manifestaciones
         ]
         self.tratamientos.choices = [
-            (t.id, t.nombre) for t in Tratamiento.query.filter_by(activo=True).order_by(Tratamiento.id).all()
+            (t.id, t.nombre) for t in tratamientos
         ]
 
     def validate_municipio_id(self, field):

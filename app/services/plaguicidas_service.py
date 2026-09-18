@@ -20,6 +20,17 @@ class PlaguicidasService:
         }
 
     @staticmethod
+    def get_form_catalogs():
+        """Obtiene los 5 catálogos activos necesarios para poblar los formularios de notificaciones."""
+        return {
+            'municipios': Municipio.query.filter_by(activo=True).order_by(Municipio.nombre).all(),
+            'jurisdicciones': Jurisdiccion.query.filter_by(activo=True).order_by(Jurisdiccion.clave).all(),
+            'instituciones': Institucion.query.filter_by(activo=True).order_by(Institucion.nombre).all(),
+            'manifestaciones': Manifestacion.query.filter_by(activo=True).order_by(Manifestacion.id).all(),
+            'tratamientos': Tratamiento.query.filter_by(activo=True).order_by(Tratamiento.id).all(),
+        }
+
+    @staticmethod
     def get_notification_form_initial_data(notif):
         """Retorna los datos iniciales M:N formateados para poblar el formulario de edición."""
         if not notif:

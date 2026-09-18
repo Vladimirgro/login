@@ -273,7 +273,7 @@ def seed_database():
         {'clave': 45, 'nombre': 'Omitlan De Juarez', 'jurisdiccion_clave': 5},
         {'clave': 46, 'nombre': 'San Felipe De Orizatlan', 'jurisdiccion_clave': 4},
         {'clave': 47, 'nombre': 'Pacula', 'jurisdiccion_clave': 12},
-        {'clave': 48, 'nombre': 'Pachuca De Soto', 'jurisdiccion_clave': 3},
+        {'clave': 48, 'nombre': 'Pachuca de Soto', 'jurisdiccion_clave': 3},
         {'clave': 49, 'nombre': 'Pisaflores', 'jurisdiccion_clave': 12},
         {'clave': 50, 'nombre': 'Progreso', 'jurisdiccion_clave': 7},
         {'clave': 51, 'nombre': 'Mineral De La Reforma', 'jurisdiccion_clave': 5},

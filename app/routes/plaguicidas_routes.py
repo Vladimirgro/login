@@ -47,7 +47,8 @@ def index():
 def create():
     """Registrar nueva notificación de intoxicación por plaguicidas."""
     form = PlaguicidaNotificacionForm()
-    form.load_catalog_choices()
+    catalogs = PlaguicidasService.get_form_catalogs()
+    form.load_catalog_choices(catalogs)
 
     if form.validate_on_submit():
         try:
@@ -82,7 +83,8 @@ def edit(id):
         return redirect(url_for('plaguicidas.index'))
 
     form = PlaguicidaNotificacionForm(obj=notif)
-    form.load_catalog_choices()
+    catalogs = PlaguicidasService.get_form_catalogs()
+    form.load_catalog_choices(catalogs)
 
     if request.method == 'GET':
         initial_data = PlaguicidasService.get_notification_form_initial_data(notif)
