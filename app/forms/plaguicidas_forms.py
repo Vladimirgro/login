@@ -5,7 +5,6 @@ from wtforms import (
     TextAreaField, SelectMultipleField, widgets
 )
 from wtforms.validators import DataRequired, Optional, Length, NumberRange, ValidationError
-from app.models.plaguicidas_models import Manifestacion
 
 class MultiCheckboxField(SelectMultipleField):
     """Campo personalizado para renderizar selecciones múltiples como checkboxes."""
@@ -13,6 +12,9 @@ class MultiCheckboxField(SelectMultipleField):
     option_widget = widgets.CheckboxInput()
 
 class PlaguicidaNotificacionForm(FlaskForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._manifestacion_otro_id = None
     # 1. Datos Institucionales y Ubicación
     fecha_jurisdiccion = DateField(
         'Fecha de notificación a Jurisdicción',
@@ -177,6 +179,12 @@ class PlaguicidaNotificacionForm(FlaskForm):
         manifestaciones = catalogs.get('manifestaciones') or []
         tratamientos = catalogs.get('tratamientos') or []
 
+        otro_m = next(
+            (m for m in manifestaciones if getattr(m, 'clave', None) == 'OTRO'),
+            None
+        )
+        self._manifestacion_otro_id = otro_m.id if otro_m else None
+
         self.municipio_id.choices = [(0, '-- Seleccione Municipio --')] + [
             (m.id, m.nombre) for m in municipios
         ]
@@ -243,8 +251,8 @@ class PlaguicidaNotificacionForm(FlaskForm):
 
     def validate_otra_manifestacion(self, field):
         """Obligatorio si se selecciona la manifestación 'OTRO'"""
-        otro_manifestacion = Manifestacion.query.filter_by(clave='OTRO').first()
-        if otro_manifestacion and otro_manifestacion.id in (self.manifestaciones.data or []):
+        otro_id = self._manifestacion_otro_id
+        if otro_id and otro_id in (self.manifestaciones.data or []):
             if not (field.data and field.data.strip()):
                 raise ValidationError('Debe especificar otra manifestación clínica.')
 
