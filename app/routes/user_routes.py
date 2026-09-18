@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from app.forms.user_forms import UserCreateForm, UserEditForm
 from app.services.user_service import UserService
-from app.models.rol import Rol
+from app.services.role_service import RoleService
 from app.decorators.rbac_decorators import requiere_permiso, requiere_rol
 
 from app.services.permission_service import PermissionService
@@ -31,7 +31,7 @@ def detail(user_id):
 @requiere_permiso('usuarios.crear')
 def create():
     form = UserCreateForm()
-    roles = Rol.query.order_by(Rol.nombre).all()
+    roles = RoleService.get_all_roles()
     form.roles.choices = [(r.id, f"{r.nombre.capitalize()} - {r.descripcion or 'Sin descripción'}") for r in roles]
 
     permissions_grouped = PermissionService.get_permissions_grouped_by_category()
@@ -70,7 +70,7 @@ def edit(user_id):
         return redirect(url_for('users.index'))
 
     form = UserEditForm(original_email=user.email, obj=user)
-    roles = Rol.query.order_by(Rol.nombre).all()
+    roles = RoleService.get_all_roles()
     form.roles.choices = [(r.id, f"{r.nombre.capitalize()} - {r.descripcion or 'Sin descripción'}") for r in roles]
 
     permissions_grouped = PermissionService.get_permissions_grouped_by_category()

@@ -78,3 +78,15 @@ class UserService:
         db.session.delete(user)
         db.session.commit()
         return True
+
+    @staticmethod
+    def count_users():
+        return Usuario.query.count()
+
+    @staticmethod
+    def count_active_users():
+        return Usuario.query.filter_by(activo=True).count()
+
+    @staticmethod
+    def get_recent_users(limit=5):
+        return Usuario.query.order_by(Usuario.fecha_creacion.desc()).limit(limit).all()

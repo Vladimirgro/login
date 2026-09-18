@@ -36,3 +36,7 @@ class PermissionService:
         db.session.add(permiso)
         db.session.commit()
         return permiso
+
+    @staticmethod
+    def count_permissions():
+        return Permiso.query.count()

@@ -1,4 +1,5 @@
 from datetime import datetime
+from sqlalchemy.orm import joinedload
 from app.extensions import db
 from app.models.plaguicidas_models import NotificacionPlaguicida, Manifestacion, Tratamiento
 from app.models.jurisdiccion import Jurisdiccion
@@ -43,7 +44,10 @@ class PlaguicidasService:
     @staticmethod
     def get_all_paginated(page=1, per_page=10, filters=None):
         """Retorna notificaciones activas con paginación y filtros opcionales."""
-        query = NotificacionPlaguicida.query.filter(NotificacionPlaguicida.activo == True)
+        query = NotificacionPlaguicida.query.options(
+            joinedload(NotificacionPlaguicida.municipio),
+            joinedload(NotificacionPlaguicida.jurisdiccion)
+        ).filter(NotificacionPlaguicida.activo == True)
 
         if filters:
             if filters.get('q'):

@@ -46,3 +46,7 @@ class RoleService:
         db.session.delete(rol)
         db.session.commit()
         return True
+
+    @staticmethod
+    def count_roles():
+        return Rol.query.count()
