@@ -1,8 +1,23 @@
 from datetime import datetime
 from app.extensions import db
 from app.models.plaguicidas_models import NotificacionPlaguicida, Manifestacion, Tratamiento
+from app.models.jurisdiccion import Jurisdiccion
+from app.models.institucion import Institucion
+from app.models.municipio import Municipio
 
 class PlaguicidasService:
+
+    @staticmethod
+    def get_filter_catalogs():
+        """Obtiene los catálogos de jurisdicciones, instituciones y municipios activos para filtros."""
+        jurisdicciones = Jurisdiccion.query.filter_by(activo=True).order_by(Jurisdiccion.clave).all()
+        instituciones = Institucion.query.filter_by(activo=True).order_by(Institucion.nombre).all()
+        municipios = Municipio.query.filter_by(activo=True).order_by(Municipio.nombre).all()
+        return {
+            'jurisdicciones': jurisdicciones,
+            'instituciones': instituciones,
+            'municipios': municipios
+        }
 
     @staticmethod
     def get_all_paginated(page=1, per_page=10, filters=None):

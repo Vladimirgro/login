@@ -3,9 +3,6 @@ from flask_login import login_required, current_user
 from app.decorators.rbac_decorators import requiere_permiso
 from app.services.plaguicidas_service import PlaguicidasService
 from app.forms.plaguicidas_forms import PlaguicidaNotificacionForm
-from app.models.jurisdiccion import Jurisdiccion
-from app.models.institucion import Institucion
-from app.models.municipio import Municipio
 
 plaguicidas_bp = Blueprint('plaguicidas', __name__, url_prefix='/plaguicidas')
 
@@ -32,17 +29,15 @@ def index():
     }
 
     pagination = PlaguicidasService.get_all_paginated(page=page, per_page=10, filters=filters)
-    jurisdicciones = Jurisdiccion.query.filter_by(activo=True).order_by(Jurisdiccion.clave).all()
-    instituciones = Institucion.query.filter_by(activo=True).order_by(Institucion.nombre).all()
-    municipios = Municipio.query.filter_by(activo=True).order_by(Municipio.nombre).all()
+    catalogs = PlaguicidasService.get_filter_catalogs()
 
     return render_template(
         'plaguicidas/index.html',
         pagination=pagination,
         notificaciones=pagination.items,
-        jurisdicciones=jurisdicciones,
-        instituciones=instituciones,
-        municipios=municipios,
+        jurisdicciones=catalogs['jurisdicciones'],
+        instituciones=catalogs['instituciones'],
+        municipios=catalogs['municipios'],
         filters=filters
     )
 
