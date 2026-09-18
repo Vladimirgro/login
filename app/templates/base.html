@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Sistema Vigilancia Epidemiológica{% endblock %} - Administrador</title>
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- SweetAlert2 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+  {% block layout %}
+  <div class="app-container">
+    {% if current_user.is_authenticated %}
+    {% include 'components/sidebar.html' %}
+    {% endif %}
+
+    <main class="main-content">
+      {% if current_user.is_authenticated %}
+      {% include 'components/header.html' %}
+      {% endif %}
+
+      <div class="page-body">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+  {% endblock %}
+
+  <!-- SweetAlert2 Library & Configuration -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    // Configuración global de Toast para SweetAlert2
+    window.Toast = Swal.mixin({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 4500,
+      timerProgressBar: true,
+      background: '#1e293b',
+      color: '#f8fafc',
+      didOpen: (toast) => {
+        toast.addEventListener('mouseenter', Swal.stopTimer);
+        toast.addEventListener('mouseleave', Swal.resumeTimer);
+      }
+    });
+
+    // Helper global para SweetAlert2 Confirmación de Eliminación
+    window.confirmDelete = function(event, itemTitle) {
+      if (event) event.preventDefault();
+      const form = event ? event.target.closest('form') : null;
+      if (!form) return false;
+
+      Swal.fire({
+        title: '¿Confirmar eliminación?',
+        text: itemTitle ? `Se eliminará permanentemente "${itemTitle}". Esta acción no se puede deshacer.` : 'Esta acción no se puede deshacer.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#475569',
+        confirmButtonText: '<i class="fa-solid fa-trash-can me-1"></i> Sí, eliminar',
+        cancelButtonText: 'Cancelar',
+        background: '#1e293b',
+        color: '#f8fafc'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+      return false;
+    };
+  </script>
+
+  <!-- SweetAlert2 Toast Handler for Flask Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      {% for category, message in messages %}
+        {% set icon_type = 'success' if category in ['success', 'info'] else ('error' if category in ['danger', 'error'] else 'warning') %}
+        Toast.fire({
+          icon: '{{ icon_type }}',
+          title: '{{ message | replace("'", "\\'") }}'
+        });
+      {% endfor %}
+    });
+  </script>
+  {% endif %}
+  {% endwith %}
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,313 @@
+<!-- SECCIÓN 1: DATOS DE IDENTIFICACIÓN DE LA UNIDAD -->
+<div class="section-card">
+    <div class="section-card-header">
+        <h5><i class="fa-solid fa-hospital text-success me-1"></i> 1. Datos de Identificación de la unidad notificante
+        </h5>
+    </div>
+    <div class="section-card-body">
+        <div class="grid-section-3col">
+            <div>
+                <label for="fecha_jurisdiccion" class="form-label">
+                    Fecha de notificación a Jurisdicción <span class="required-asterisk">*</span>
+                </label>
+                {{ form.fecha_jurisdiccion(class="form-control" + (" is-invalid" if form.fecha_jurisdiccion.errors else
+                ""), type="date", id="fecha_jurisdiccion") }}
+                {% for error in form.fecha_jurisdiccion.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label for="fecha_estado" class="form-label">
+                    Fecha de notificación a Estado <span class="required-asterisk">*</span>
+                </label>
+                {{ form.fecha_estado(class="form-control" + (" is-invalid" if form.fecha_estado.errors else ""),
+                type="date", id="fecha_estado") }}
+                {% for error in form.fecha_estado.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label for="institucion_id" class="form-label">
+                    Institución <span class="required-asterisk">*</span>
+                </label>
+                {{ form.institucion_id(class="form-select" + (" is-invalid" if form.institucion_id.errors else ""),
+                id="institucion_id") }}
+                {% for error in form.institucion_id.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label for="jurisdiccion_id" class="form-label">
+                    Jurisdicción Sanitaria <span class="required-asterisk">*</span>
+                </label>
+                {{ form.jurisdiccion_id(class="form-select" + (" is-invalid" if form.jurisdiccion_id.errors else ""),
+                id="jurisdiccion_id") }}
+                {% for error in form.jurisdiccion_id.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label for="municipio_id" class="form-label">
+                    Municipio <span class="required-asterisk">*</span>
+                </label>
+                {{ form.municipio_id(class="form-select" + (" is-invalid" if form.municipio_id.errors else ""),
+                id="municipio_id") }}
+                {% for error in form.municipio_id.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SECCIÓN 2: DATOS DEL PACIENTE -->
+<div class="section-card">
+    <div class="section-card-header">
+        <h5><i class="fa-solid fa-user text-primary me-1"></i> 2. Datos del Paciente</h5>
+    </div>
+    <div class="section-card-body">
+        <div class="grid-section-3col">
+            <div>
+                <label for="edad" class="form-label">
+                    Edad<span class="required-asterisk">*</span>
+                </label>
+                {{ form.edad(class="form-control" + (" is-invalid" if form.edad.errors else ""), id="edad",
+                type="number", min="0", max="130", placeholder="Ej. 35") }}
+                {% for error in form.edad.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label for="sexo" class="form-label">
+                    Sexo <span class="required-asterisk">*</span>
+                </label>
+                {{ form.sexo(class="form-select" + (" is-invalid" if form.sexo.errors else ""), id="sexo") }}
+                {% for error in form.sexo.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label for="lugar_residencia" class="form-label">
+                    Lugar de residencia <span class="required-asterisk">*</span>
+                </label>
+                {{ form.lugar_residencia(class="form-control" + (" is-invalid" if form.lugar_residencia.errors else ""),
+                id="lugar_residencia", placeholder="Localidad / Colonia / Domicilio") }}
+                {% for error in form.lugar_residencia.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SECCIÓN 3: DATOS SOBRE LA INTOXICACIÓN -->
+<div class="section-card">
+    <div class="section-card-header">
+        <h5><i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> 3. Datos sobre la intoxicación</h5>
+    </div>
+    <div class="section-card-body">
+        <div class="grid-section-3col">
+            <!-- Tipo de sustancia -->
+            <div>
+                <label for="tipo_sustancia" class="form-label">
+                    Tipo de sustancia / Plaguicida <span class="required-asterisk">*</span>
+                </label>
+                {{ form.tipo_sustancia(class="form-control" + (" is-invalid" if form.tipo_sustancia.errors else ""),
+                id="tipo_sustancia", placeholder="Nombre comercial o principio activo") }}
+                {% for error in form.tipo_sustancia.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Clasificación del caso -->
+            <div>
+                <label for="tipo_caso" class="form-label">
+                    Clasificación del caso <span class="required-asterisk">*</span>
+                </label>
+                {{ form.tipo_caso(class="form-select" + (" is-invalid" if form.tipo_caso.errors else ""),
+                id="tipo_caso") }}
+                {% for error in form.tipo_caso.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Lugar de exposición -->
+            <div>
+                <label for="lugar_exposicion" class="form-label">
+                    Lugar de exposición <span class="required-asterisk">*</span>
+                </label>
+                {{ form.lugar_exposicion(class="form-select" + (" is-invalid" if form.lugar_exposicion.errors else ""),
+                id="lugar_exposicion") }}
+                {% for error in form.lugar_exposicion.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Campo Condicional: Otro lugar -->
+            <div class="conditional-field-wrapper d-none grid-span-full" id="container_otro_lugar">
+                <label for="otro_lugar_exposicion" class="form-label">
+                    Especifique otro lugar <span class="required-asterisk">*</span>
+                </label>
+                {{ form.otro_lugar_exposicion(class="form-control" + (" is-invalid" if form.otro_lugar_exposicion.errors
+                else ""), id="otro_lugar_exposicion", placeholder="Describa el lugar") }}
+                {% for error in form.otro_lugar_exposicion.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Tipo de intoxicación -->
+            <div>
+                <label for="tipo_intoxicacion" class="form-label">
+                    Tipo de intoxicación <span class="required-asterisk">*</span>
+                </label>
+                {{ form.tipo_intoxicacion(class="form-select" + (" is-invalid" if form.tipo_intoxicacion.errors else
+                ""), id="tipo_intoxicacion") }}
+                {% for error in form.tipo_intoxicacion.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Medio contaminado -->
+            <div>
+                <label for="medio_contaminado" class="form-label">
+                    Medio contaminado <span class="required-asterisk">*</span>
+                </label>
+                {{ form.medio_contaminado(class="form-select" + (" is-invalid" if form.medio_contaminado.errors else
+                ""), id="medio_contaminado") }}
+                {% for error in form.medio_contaminado.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Vía de exposición -->
+            <div>
+                <label for="via_exposicion" class="form-label">
+                    Vía de exposición <span class="required-asterisk">*</span>
+                </label>
+                {{ form.via_exposicion(class="form-select" + (" is-invalid" if form.via_exposicion.errors else ""),
+                id="via_exposicion") }}
+                {% for error in form.via_exposicion.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Campo Condicional: Otro tipo intoxicación -->
+            <div class="conditional-field-wrapper d-none grid-span-full" id="container_otro_tipo">
+                <label for="otro_tipo_intoxicacion" class="form-label">
+                    Especifique otro tipo <span class="required-asterisk">*</span>
+                </label>
+                {{ form.otro_tipo_intoxicacion(class="form-control" + (" is-invalid" if
+                form.otro_tipo_intoxicacion.errors else ""), id="otro_tipo_intoxicacion", placeholder="Describa el
+                tipo") }}
+                {% for error in form.otro_tipo_intoxicacion.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Campo Condicional: Otro medio -->
+            <div class="conditional-field-wrapper d-none grid-span-full" id="container_otro_medio">
+                <label for="otro_medio_contaminado" class="form-label">
+                    Especifique otro medio <span class="required-asterisk">*</span>
+                </label>
+                {{ form.otro_medio_contaminado(class="form-control" + (" is-invalid" if
+                form.otro_medio_contaminado.errors else ""), id="otro_medio_contaminado", placeholder="Describa el
+                medio") }}
+                {% for error in form.otro_medio_contaminado.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Manifestaciones Clínicas (Checkboxes N:M) -->
+            <div class="grid-span-full mt-3">
+                <label class="form-label d-block mb-2">
+                    <i class="fa-solid fa-notes-medical text-danger me-1"></i> Manifestaciones clínicas observadas
+                </label>
+                <div class="checkbox-grid">
+                    {% for subfield in form.manifestaciones %}
+                    <div class="checkbox-card">
+                        {{ subfield() }}
+                        <label for="{{ subfield.id }}">{{ subfield.label.text }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Campo Condicional: Otra Manifestación -->
+            <div class="conditional-field-wrapper d-none grid-span-full" id="container_otra_manifestacion">
+                <label for="otra_manifestacion" class="form-label">
+                    Especifique otra manifestación clínica <span class="required-asterisk">*</span>
+                </label>
+                {{ form.otra_manifestacion(class="form-control" + (" is-invalid" if form.otra_manifestacion.errors else
+                ""), id="otra_manifestacion", placeholder="Describa la manifestación clínica") }}
+                {% for error in form.otra_manifestacion.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Tratamiento Indicado (Checkboxes N:M) -->
+            <div class="grid-span-full mt-3">
+                <label class="form-label d-block mb-2">
+                    <i class="fa-solid fa-kit-medical text-info me-1"></i> Tratamiento indicado
+                </label>
+                <div class="checkbox-grid">
+                    {% for subfield in form.tratamientos %}
+                    <div class="checkbox-card">
+                        {{ subfield() }}
+                        <label for="{{ subfield.id }}">{{ subfield.label.text }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="grid-span-full my-2">
+                <hr style="border-color: var(--border-color, #334155); margin: 0.5rem 0;">
+            </div>
+
+            <!-- Evolución -->
+            <div>
+                <label for="evolucion" class="form-label">
+                    Evolución <span class="required-asterisk">*</span>
+                </label>
+                {{ form.evolucion(class="form-select" + (" is-invalid" if form.evolucion.errors else ""),
+                id="evolucion") }}
+                {% for error in form.evolucion.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Campo Condicional: Fecha de Defunción -->
+            <div class="conditional-field-wrapper d-none" id="container_fecha_defuncion">
+                <label for="fecha_defuncion" class="form-label">
+                    Fecha de defunción <span class="required-asterisk">*</span>
+                </label>
+                {{ form.fecha_defuncion(class="form-control" + (" is-invalid" if form.fecha_defuncion.errors else ""),
+                type="date", id="fecha_defuncion") }}
+                {% for error in form.fecha_defuncion.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Observaciones -->
+            <div class="grid-span-full mt-2">
+                <label for="observaciones" class="form-label">Observaciones</label>
+                {{ form.observaciones(class="form-control" + (" is-invalid" if form.observaciones.errors else ""),
+                id="observaciones", rows="3", maxlength="1000", placeholder="Detalles adicionales relevantes sobre el
+                caso epidemiológico...") }}
+                <div class="form-text d-flex justify-content-between"
+                    style="font-size: 0.8rem; color: var(--text-muted, #64748b);">
+                    <span>Máximo 1000 caracteres.</span>
+                    <span id="charCounter">0 / 1000</span>
+                </div>
+                {% for error in form.observaciones.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>

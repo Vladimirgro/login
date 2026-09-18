@@ -1,0 +1,114 @@
+<!-- Sidebar Navegación Adaptativa RBAC -->
+<aside class="app-sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <a href="{{ url_for('main.dashboard') }}" class="sidebar-brand">
+      <div class="brand-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="brand-text">
+        <span class="brand-title">SVE</span>
+        <span class="brand-subtitle">Control de Acceso</span>
+      </div>
+    </a>
+    <button class="sidebar-toggle-btn" id="sidebarToggleBtn" title="Contraer/Expandir Menú">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">PRINCIPAL</div>
+    <a href="{{ url_for('main.dashboard') }}"
+      class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-chart-line"></i></span>
+      <span class="nav-label">Dashboard</span>
+    </a>
+
+    {% if puedes('usuarios.ver') or puedes('roles.ver') or puedes('permisos.ver') %}
+    <div class="nav-section-label">ADMINISTRACIÓN</div>
+    {% endif %}
+
+    {% if puedes('usuarios.ver') %}
+    <a href="{{ url_for('users.index') }}"
+      class="nav-link {% if request.endpoint and request.endpoint.startswith('users.') %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-users"></i></span>
+      <span class="nav-label">Usuarios</span>
+    </a>
+    {% endif %}
+
+    {% if puedes('roles.ver') %}
+    <a href="{{ url_for('roles.index') }}"
+      class="nav-link {% if request.endpoint and request.endpoint.startswith('roles.') %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-user-shield"></i></span>
+      <span class="nav-label">Roles</span>
+    </a>
+    {% endif %}
+
+    {% if puedes('permisos.ver') %}
+    <a href="{{ url_for('permissions.index') }}"
+      class="nav-link {% if request.endpoint and request.endpoint.startswith('permissions.') %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-key"></i></span>
+      <span class="nav-label">Catálogo Permisos</span>
+    </a>
+    {% endif %}
+
+    {% if puedes('iaas.ver') or puedes('mmeg.ver') or puedes('plaguicidas.ver') %}
+    <div class="nav-section-label">VIGILANCIA EPIDEMIOLÓGICA</div>
+    {% endif %}
+
+    {% if puedes('iaas.ver') %}
+    <a href="{{ url_for('iaas.index') }}"
+      class="nav-link {% if request.endpoint and request.endpoint.startswith('iaas.') %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-hospital-user"></i></span>
+      <span class="nav-label">Vigilancia IAAS</span>
+    </a>
+    {% endif %}
+
+    {% if puedes('mmeg.ver') %}
+    <a href="{{ url_for('mmeg.index') }}"
+      class="nav-link {% if request.endpoint and request.endpoint.startswith('mmeg.') %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-person-breastfeeding"></i></span>
+      <span class="nav-label">Morbilidad Materna MMEG</span>
+    </a>
+    {% endif %}
+
+    {% if puedes('plaguicidas.ver') %}
+    <a href="{{ url_for('plaguicidas.index') }}"
+      class="nav-link {% if request.endpoint and request.endpoint.startswith('plaguicidas.') %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-notes-medical"></i></span>
+      <span class="nav-label">Plaguicidas</span>
+    </a>
+    {% endif %}
+
+
+
+
+    <div class="nav-section-label">CUENTA</div>
+    <a href="{{ url_for('auth.profile') }}"
+      class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-user-gear"></i></span>
+      <span class="nav-label">Mi Perfil</span>
+    </a>
+    <a href="{{ url_for('auth.change_password') }}"
+      class="nav-link {% if request.endpoint == 'auth.change_password' %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-lock"></i></span>
+      <span class="nav-label">Cambiar Contraseña</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar">{{ current_user.nombre[0].upper() }}</div>
+      <div class="user-info">
+        <div class="user-name">{{ current_user.nombre_completo }}</div>
+        <div class="user-role">
+          {% if current_user.roles %}
+          {{ current_user.roles[0].nombre }}
+          {% else %}
+          Usuario
+          {% endif %}
+        </div>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="logout-icon-btn" title="Cerrar Sesión">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </a>
+    </div>
+  </div>
+</aside>

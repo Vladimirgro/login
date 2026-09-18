@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Roles{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <div>
+    <h1 style="font-size: 1.8rem; font-weight: 800;">Gestión de Roles y Permisos</h1>
+    <p style="color: var(--text-secondary);">Definición de roles, grupos de acceso y asignación de permisos por módulo a usuarios</p>
+  </div>
+  <div style="display: flex; gap: 0.75rem;">
+    {% if puedes('roles.editar') %}
+      <a href="{{ url_for('roles.asignar_usuario_permisos') }}" class="btn btn-secondary"><i class="fa-solid fa-user-gear me-1"></i> Asignar Permisos por Módulo a Usuario</a>
+    {% endif %}
+    {% if puedes('roles.crear') %}
+      <a href="{{ url_for('roles.create') }}" class="btn btn-primary"><i class="fa-solid fa-user-shield me-1"></i> Crear Nuevo Rol</a>
+    {% endif %}
+  </div>
+</div>
+
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+  {% for r in roles %}
+  <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+        <div>
+          <span class="badge badge-primary" style="font-size: 0.9rem; padding: 0.35rem 0.75rem;"><i class="fa-solid fa-shield-halved me-1"></i> {{ r.nombre }}</span>
+        </div>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">#ID {{ r.id }}</span>
+      </div>
+
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem; min-height: 40px;">
+        {{ r.descripcion or 'Sin descripción especificada.' }}
+      </p>
+
+      <div style="background: rgba(15, 23, 42, 0.6); border-radius: 8px; padding: 0.75rem; margin-bottom: 1.25rem; border: 1px solid var(--border-color);">
+        <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.4rem;">
+          PERMISOS OTORGADOS ({{ r.permisos | length }})
+        </div>
+        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; max-height: 100px; overflow-y: auto;">
+          {% for p in r.permisos %}
+            <span style="background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); padding: 0.15rem 0.45rem; border-radius: 4px; font-size: 0.75rem; color: #a5b4fc; font-family: monospace;">
+              {{ p.nombre }}
+            </span>
+          {% else %}
+            <span style="color: var(--text-muted); font-size: 0.8rem; font-style: italic;">Sin permisos asignados</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; pt-3; border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 0.5rem;">
+      <span style="font-size: 0.8rem; color: var(--text-secondary);"><i class="fa-solid fa-users me-1"></i> {{ r.usuarios.count() }} usuario(s)</span>
+
+      <div style="display: flex; gap: 0.5rem;">
+        {% if puedes('roles.editar') %}
+          <a href="{{ url_for('roles.edit', role_id=r.id) }}" class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;"><i class="fa-solid fa-pen-to-square me-1"></i> Editar</a>
+        {% endif %}
+
+        {% if puedes('roles.eliminar') and r.nombre not in ['superadministrador', 'administrador', 'usuario'] %}
+          <form method="POST" action="{{ url_for('roles.delete', role_id=r.id) }}" style="display: inline;" onsubmit="return confirmDelete(event, 'Rol {{ r.nombre }}');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;"><i class="fa-solid fa-trash-can"></i></button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary);">
+    No hay roles registrados en el sistema.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

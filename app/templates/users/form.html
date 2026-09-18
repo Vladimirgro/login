@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 850px; margin: 0 auto;">
+  <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+    <div>
+      <h1 style="font-size: 1.8rem; font-weight: 800;">{{ title }}</h1>
+      <p style="color: var(--text-secondary);">Configura los datos del usuario, asignación de roles y permisos por módulo</p>
+    </div>
+    <a href="{{ url_for('users.index') }}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left me-1"></i> Volver al Listado</a>
+  </div>
+
+  <div class="card">
+    <form method="POST" action="" novalidate>
+      {{ form.hidden_tag() }}
+
+      {% if not is_edit %}
+        <div class="form-group">
+          {{ form.username.label(class="form-label") }}
+          {{ form.username(class="form-control", placeholder="ej. mgarcia") }}
+          {% for error in form.username.errors %}
+            <div class="form-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="form-group">
+          <label class="form-label">Nombre de Usuario (No modificable)</label>
+          <input type="text" class="form-control" value="@{{ user.username }}" disabled style="opacity: 0.7; cursor: not-allowed;">
+        </div>
+      {% endif %}
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+          {{ form.nombre.label(class="form-label") }}
+          {{ form.nombre(class="form-control", placeholder="María") }}
+          {% for error in form.nombre.errors %}
+            <div class="form-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          {{ form.apellidos.label(class="form-label") }}
+          {{ form.apellidos(class="form-control", placeholder="García") }}
+          {% for error in form.apellidos.errors %}
+            <div class="form-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        {{ form.email.label(class="form-label") }}
+        {{ form.email(class="form-control", placeholder="maria.garcia@ejemplo.com") }}
+        {% for error in form.email.errors %}
+          <div class="form-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      {% if not is_edit %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            {{ form.password.label(class="form-label") }}
+            {{ form.password(class="form-control", placeholder="••••••••") }}
+            {% for error in form.password.errors %}
+              <div class="form-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="form-group">
+            {{ form.confirm_password.label(class="form-label") }}
+            {{ form.confirm_password(class="form-control", placeholder="••••••••") }}
+            {% for error in form.confirm_password.errors %}
+              <div class="form-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      {% else %}
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1.25rem; margin-top: 1.25rem; margin-bottom: 1.25rem;">
+          <div style="font-size: 0.95rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);">Restablecimiento Opcional de Contraseña</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              {{ form.new_password.label(class="form-label") }}
+              {{ form.new_password(class="form-control", placeholder="Dejar en blanco si no cambia") }}
+              {% for error in form.new_password.errors %}
+                <div class="form-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="form-group">
+              {{ form.confirm_new_password.label(class="form-label") }}
+              {{ form.confirm_new_password(class="form-control", placeholder="Dejar en blanco si no cambia") }}
+              {% for error in form.confirm_new_password.errors %}
+                <div class="form-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- SECCIÓN: Asignación de Roles -->
+      <div style="margin-top: 1.5rem; margin-bottom: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+        <div style="margin-bottom: 1rem;">
+          <h3 style="font-size: 1.1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-user-shield" style="color: #60a5fa;"></i> Roles Asignados al Usuario
+          </h3>
+          <span style="font-size: 0.82rem; color: var(--text-muted);">
+            Asigna un paquete de permisos preconfigurados (ej. Operador MMEG, Operador IAAS, Administrador)
+          </span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.75rem;">
+          {% for val, label in form.roles.choices %}
+          {% set role_id = val %}
+          {% set parts = label.split(' - ') %}
+          {% set role_name = parts[0] %}
+          {% set role_desc = parts[1] if parts | length > 1 else '' %}
+          <label style="display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.8rem; background: rgba(15, 23, 42, 0.65); border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer; transition: var(--transition-fast);">
+            <input type="checkbox" name="roles" value="{{ role_id }}" class="form-check-input" style="margin-top: 0.2rem;"
+              {% if form.roles.data and role_id in form.roles.data %}checked{% endif %}>
+            <div>
+              <div style="font-size: 0.9rem; font-weight: 700; color: #fff;">{{ role_name }}</div>
+              <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.15rem;">{{ role_desc }}</div>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+        {% for error in form.roles.errors %}
+          <div class="form-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <!-- SECCIÓN: Asignación de Permisos por Módulo y por Usuario -->
+      {% if permissions_grouped %}
+      <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <div>
+            <h3 style="font-size: 1.15rem; font-weight: 700; color: #a5b4fc; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fa-solid fa-cubes"></i> Asignación Directa de Permisos por Módulo a este Usuario
+            </h3>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">Habilita módulos específicos para este usuario seleccionando el módulo completo o permisos individuales</span>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.8rem;" onclick="toggleAllUserModules(true)">
+              <i class="fa-solid fa-check-double me-1"></i> Asignar Todos los Módulos
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.8rem;" onclick="toggleAllUserModules(false)">
+              <i class="fa-solid fa-xmark me-1"></i> Desmarcar Todo
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          {% for category, perms in permissions_grouped.items() %}
+          {% set cat_id = "user-module-cat-" ~ loop.index %}
+          <div id="{{ cat_id }}" style="background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.6rem;">
+              <div style="font-size: 0.95rem; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-folder-open"></i> Módulo {{ category }} ({{ perms | length }} permisos)
+              </div>
+              <div style="display: flex; gap: 0.4rem;">
+                <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.7rem; background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;" onclick="toggleUserModulePermissions('{{ cat_id }}', true)">
+                  <i class="fa-solid fa-square-check me-1"></i> Activar Módulo
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.7rem; background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: #fca5a5;" onclick="toggleUserModulePermissions('{{ cat_id }}', false)">
+                  <i class="fa-solid fa-rectangle-xmark me-1"></i> Desactivar
+                </button>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.75rem;">
+              {% for p in perms %}
+              <label style="display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.6rem; background: rgba(30, 41, 59, 0.6); border-radius: 6px; cursor: pointer; border: 1px solid rgba(255,255,255,0.05); transition: var(--transition-fast);">
+                <input type="checkbox" name="permisos_ids" value="{{ p.id }}" class="form-check-input user-module-perm-check" style="margin-top: 0.2rem;"
+                  {% if assigned_perm_ids and p.id in assigned_perm_ids %}checked{% endif %}>
+                <div>
+                  <div style="font-size: 0.85rem; font-weight: 600; font-family: monospace; color: #a5b4fc;">{{ p.nombre }}</div>
+                  <div style="font-size: 0.75rem; color: var(--text-secondary);">{{ p.descripcion or 'Sin descripción' }}</div>
+                </div>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="form-group" style="margin-top: 1.5rem;">
+        <label class="form-check">
+          {{ form.activo(class="form-check-input") }}
+          <span>{{ form.activo.label.text }}</span>
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+        {{ form.submit(class="btn btn-primary", style="flex: 1;") }}
+        <a href="{{ url_for('users.index') }}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function toggleUserModulePermissions(containerId, checkState) {
+  const container = document.getElementById(containerId);
+  if (container) {
+    const checkboxes = container.querySelectorAll('.user-module-perm-check');
+    checkboxes.forEach(cb => cb.checked = checkState);
+  }
+}
+
+function toggleAllUserModules(checkState) {
+  const checkboxes = document.querySelectorAll('.user-module-perm-check');
+  checkboxes.forEach(cb => cb.checked = checkState);
+}
+</script>
+{% endblock %}

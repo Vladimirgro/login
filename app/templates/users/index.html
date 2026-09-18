@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Usuarios{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <div>
+    <h1 style="font-size: 1.8rem; font-weight: 800;">Gestión de Usuarios</h1>
+    <p style="color: var(--text-secondary);">Listado y administración de cuentas de usuario del sistema</p>
+  </div>
+  {% if puedes('usuarios.crear') %}
+    <a href="{{ url_for('users.create') }}" class="btn btn-primary">
+      <i class="fa-solid fa-user-plus me-1"></i> Nuevo Usuario
+    </a>
+  {% endif %}
+</div>
+
+<div class="card" style="padding: 0; overflow: hidden;">
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+      <thead>
+        <tr style="background: rgba(15, 23, 42, 0.8); border-bottom: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">
+          <th style="padding: 1rem 1.25rem;">ID</th>
+          <th style="padding: 1rem 1.25rem;">Usuario</th>
+          <th style="padding: 1rem 1.25rem;">Nombre Completo</th>
+          <th style="padding: 1rem 1.25rem;">Correo</th>
+          <th style="padding: 1rem 1.25rem;">Roles</th>
+          <th style="padding: 1rem 1.25rem;">Estado</th>
+          <th style="padding: 1rem 1.25rem;">Último Acceso</th>
+          <th style="padding: 1rem 1.25rem; text-align: right;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr style="border-bottom: 1px solid var(--border-color); transition: var(--transition-fast);">
+          <td style="padding: 1rem 1.25rem; font-weight: 700; color: var(--text-muted);">#{{ u.id }}</td>
+          <td style="padding: 1rem 1.25rem; font-weight: 600;">@{{ u.username }}</td>
+          <td style="padding: 1rem 1.25rem;">{{ u.nombre_completo }}</td>
+          <td style="padding: 1rem 1.25rem; color: var(--text-secondary);">{{ u.email }}</td>
+          <td style="padding: 1rem 1.25rem;">
+            {% for r in u.roles %}
+              <span class="badge badge-primary" style="margin-right: 0.2rem;">{{ r.nombre }}</span>
+            {% else %}
+              <span style="color: var(--text-muted); font-style: italic; font-size: 0.85rem;">Sin rol</span>
+            {% endfor %}
+          </td>
+          <td style="padding: 1rem 1.25rem;">
+            {% if u.activo %}
+              <span class="badge badge-success">Activo</span>
+            {% else %}
+              <span class="badge badge-danger">Inactivo</span>
+            {% endif %}
+          </td>
+          <td style="padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--text-secondary);">
+            {{ u.ultimo_acceso.strftime('%d/%m/%Y %H:%M') if u.ultimo_acceso else 'Nunca' }}
+          </td>
+          <td style="padding: 1rem 1.25rem; text-align: right;">
+            <div style="display: inline-flex; gap: 0.4rem; justify-content: flex-end;">
+              <a href="{{ url_for('users.detail', user_id=u.id) }}" class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;" title="Ver Detalle">
+                <i class="fa-solid fa-eye"></i>
+              </a>
+
+              {% if puedes('usuarios.editar') %}
+                <a href="{{ url_for('users.edit', user_id=u.id) }}" class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;" title="Editar">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </a>
+                
+                {% if u.id != current_user.id %}
+                  <form method="POST" action="{{ url_for('users.toggle_status', user_id=u.id) }}" style="display: inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;" title="Cambiar Estado">
+                      {% if u.activo %}
+                        <i class="fa-solid fa-user-slash" style="color: var(--accent-danger);"></i>
+                      {% else %}
+                        <i class="fa-solid fa-user-check" style="color: #34d399;"></i>
+                      {% endif %}
+                    </button>
+                  </form>
+                {% endif %}
+              {% endif %}
+
+              {% if puedes('usuarios.eliminar') and u.id != current_user.id %}
+                <form method="POST" action="{{ url_for('users.delete', user_id=u.id) }}" style="display: inline;" onsubmit="return confirmDelete(event, 'Usuario @{{ u.username }}');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;" title="Eliminar Usuario">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" style="padding: 2.5rem; text-align: center; color: var(--text-secondary);">
+            No se encontraron usuarios registrados en el sistema.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

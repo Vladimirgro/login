@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Asignar Permisos por Módulo a Usuarios{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+    <div>
+      <h1 style="font-size: 1.8rem; font-weight: 800; display: flex; align-items: center; gap: 0.6rem;">
+        <i class="fa-solid fa-user-gear" style="color: var(--accent-secondary);"></i>
+        Asignación de Permisos por Módulo a Usuarios
+      </h1>
+      <p style="color: var(--text-secondary);">Selecciona un usuario de la lista y configura sus accesos a módulos y roles de forma dinámica</p>
+    </div>
+    <a href="{{ url_for('roles.index') }}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left me-1"></i> Volver a Roles</a>
+  </div>
+
+  <!-- Selector de Usuario -->
+  <div class="card" style="margin-bottom: 1.5rem; background: rgba(30, 41, 59, 0.95); border-color: var(--accent-primary);">
+    <label class="form-label" for="userSelect" style="font-weight: 700; font-size: 1rem; color: #fff; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+      <i class="fa-solid fa-user-check" style="color: #60a5fa;"></i> Seleccionar Usuario a Configurar:
+    </label>
+    <select id="userSelect" class="form-control" style="font-size: 1rem; padding: 0.75rem 1rem; font-weight: 600; cursor: pointer;" onchange="window.location.href='{{ url_for('roles.asignar_usuario_permisos') }}?user_id=' + this.value">
+      {% for u in users %}
+        <option value="{{ u.id }}" {% if selected_user and u.id == selected_user.id %}selected{% endif %}>
+          {{ u.nombre_completo }} (@{{ u.username }}) - {{ u.email }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  {% if selected_user %}
+  <div class="card">
+    <form method="POST" action="{{ url_for('roles.asignar_usuario_permisos') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="user_id" value="{{ selected_user.id }}">
+
+      <!-- Cabecera de Usuario Seleccionado -->
+      <div style="display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-color);">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; color: #fff;">
+          {{ selected_user.nombre[0].upper() }}
+        </div>
+        <div>
+          <h2 style="font-size: 1.3rem; font-weight: 700;">{{ selected_user.nombre_completo }}</h2>
+          <p style="color: var(--text-secondary); font-size: 0.88rem;">@{{ selected_user.username }} &bull; {{ selected_user.email }}</p>
+        </div>
+      </div>
+
+      <!-- Asignación de Roles del Usuario -->
+      <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem; color: #fff; display: flex; align-items: center; gap: 0.5rem;">
+          <i class="fa-solid fa-user-shield" style="color: #60a5fa;"></i> Roles Asignados al Usuario
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.75rem;">
+          {% for r in roles %}
+          <label style="display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.75rem; background: rgba(15, 23, 42, 0.6); border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer;">
+            <input type="checkbox" name="role_ids" value="{{ r.id }}" class="form-check-input" style="margin-top: 0.2rem;"
+              {% if r.id in assigned_role_ids %}checked{% endif %}>
+            <div>
+              <div style="font-size: 0.9rem; font-weight: 700; color: #fff;">{{ r.nombre.capitalize() }}</div>
+              <div style="font-size: 0.78rem; color: var(--text-secondary);">{{ r.descripcion or 'Sin descripción' }}</div>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Asignación de Permisos por Módulo -->
+      <div style="border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <div>
+            <h3 style="font-size: 1.15rem; font-weight: 700; color: #a5b4fc; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fa-solid fa-cubes"></i> Permisos por Módulo para este Usuario
+            </h3>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">Activa o desactiva módulos completos o permisos específicos para este usuario</span>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.8rem;" onclick="toggleAllUserModules(true)">
+              <i class="fa-solid fa-check-double me-1"></i> Asignar Todos los Módulos
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.8rem;" onclick="toggleAllUserModules(false)">
+              <i class="fa-solid fa-xmark me-1"></i> Limpiar Todo
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          {% for category, perms in permissions_grouped.items() %}
+          {% set cat_id = "user-module-cat-" ~ loop.index %}
+          <div id="{{ cat_id }}" style="background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.6rem;">
+              <div style="font-size: 0.95rem; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-folder-open"></i> Módulo {{ category }} ({{ perms | length }} permisos)
+              </div>
+              <div style="display: flex; gap: 0.4rem;">
+                <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.7rem; background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;" onclick="toggleUserModulePermissions('{{ cat_id }}', true)">
+                  <i class="fa-solid fa-square-check me-1"></i> Activar Módulo
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.7rem; background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: #fca5a5;" onclick="toggleUserModulePermissions('{{ cat_id }}', false)">
+                  <i class="fa-solid fa-rectangle-xmark me-1"></i> Desactivar
+                </button>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.75rem;">
+              {% for p in perms %}
+              <label style="display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.6rem; background: rgba(30, 41, 59, 0.6); border-radius: 6px; cursor: pointer; border: 1px solid rgba(255,255,255,0.05); transition: var(--transition-fast);">
+                <input type="checkbox" name="permisos_ids" value="{{ p.id }}" class="form-check-input user-module-perm-check" style="margin-top: 0.2rem;"
+                  {% if assigned_perm_ids and p.id in assigned_perm_ids %}checked{% endif %}>
+                <div>
+                  <div style="font-size: 0.85rem; font-weight: 600; font-family: monospace; color: #a5b4fc;">{{ p.nombre }}</div>
+                  <div style="font-size: 0.75rem; color: var(--text-secondary);">{{ p.descripcion or 'Sin descripción' }}</div>
+                </div>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+        <button type="submit" class="btn btn-primary" style="flex: 1; padding: 0.85rem; font-weight: 700;">
+          <i class="fa-solid fa-floppy-disk me-2"></i> Guardar Permisos y Roles del Usuario
+        </button>
+        <a href="{{ url_for('roles.index') }}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function toggleUserModulePermissions(containerId, checkState) {
+  const container = document.getElementById(containerId);
+  if (container) {
+    const checkboxes = container.querySelectorAll('.user-module-perm-check');
+    checkboxes.forEach(cb => cb.checked = checkState);
+  }
+}
+
+function toggleAllUserModules(checkState) {
+  const checkboxes = document.querySelectorAll('.user-module-perm-check');
+  checkboxes.forEach(cb => cb.checked = checkState);
+}
+</script>
+{% endblock %}

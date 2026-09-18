@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 850px; margin: 0 auto;">
+  <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+    <div>
+      <h1 style="font-size: 1.8rem; font-weight: 800;">{{ title }}</h1>
+      <p style="color: var(--text-secondary);">Define el nombre, descripción y los permisos organizados por módulo</p>
+    </div>
+    <a href="{{ url_for('roles.index') }}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left me-1"></i> Volver a Roles</a>
+  </div>
+
+  <div class="card">
+    <form method="POST" action="" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        {{ form.nombre.label(class="form-label") }}
+        {{ form.nombre(class="form-control", placeholder="ej. auditor", autofocus=true) }}
+        {% for error in form.nombre.errors %}
+          <div class="form-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.descripcion.label(class="form-label") }}
+        {{ form.descripcion(class="form-control", placeholder="Descripción de la responsabilidad funcional del rol") }}
+        {% for error in form.descripcion.errors %}
+          <div class="form-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <div>
+            <h3 style="font-size: 1.15rem; font-weight: 700;">Asignación de Permisos por Módulo</h3>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Puedes asignar/desmarcar permisos individualmente o por módulo completo</span>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.8rem;" onclick="toggleAllModules(true)">
+              <i class="fa-solid fa-check-double me-1"></i> Seleccionar Todo
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.8rem;" onclick="toggleAllModules(false)">
+              <i class="fa-solid fa-xmark me-1"></i> Limpiar Todo
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          {% for category, perms in permissions_grouped.items() %}
+          {% set cat_id = "module-cat-" ~ loop.index %}
+          <div id="{{ cat_id }}" style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+              <div style="font-size: 0.95rem; font-weight: 700; color: var(--accent-secondary); text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-folder me-1"></i> Módulo {{ category }} ({{ perms | length }} permisos)
+              </div>
+              <div style="display: flex; gap: 0.4rem;">
+                <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 0.2rem 0.6rem; background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.4); color: #a5b4fc;" onclick="toggleModulePermissions('{{ cat_id }}', true)">
+                  <i class="fa-solid fa-check me-1"></i> Seleccionar Módulo
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 0.2rem 0.6rem; background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: #fca5a5;" onclick="toggleModulePermissions('{{ cat_id }}', false)">
+                  <i class="fa-solid fa-xmark me-1"></i> Desmarcar
+                </button>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.75rem;">
+              {% for p in perms %}
+              <label style="display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.6rem; background: rgba(30, 41, 59, 0.6); border-radius: 6px; cursor: pointer; border: 1px solid rgba(255,255,255,0.05); transition: var(--transition-fast);">
+                <input type="checkbox" name="permisos_ids" value="{{ p.id }}" class="form-check-input module-perm-check" style="margin-top: 0.2rem;"
+                  {% if assigned_perm_ids and p.id in assigned_perm_ids %}checked{% endif %}>
+                <div>
+                  <div style="font-size: 0.85rem; font-weight: 600; font-family: monospace; color: #a5b4fc;">{{ p.nombre }}</div>
+                  <div style="font-size: 0.75rem; color: var(--text-secondary);">{{ p.descripcion or 'Sin descripción' }}</div>
+                </div>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+        {{ form.submit(class="btn btn-primary", style="flex: 1;") }}
+        <a href="{{ url_for('roles.index') }}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function toggleModulePermissions(containerId, checkState) {
+  const container = document.getElementById(containerId);
+  if (container) {
+    const checkboxes = container.querySelectorAll('.module-perm-check');
+    checkboxes.forEach(cb => cb.checked = checkState);
+  }
+}
+
+function toggleAllModules(checkState) {
+  const checkboxes = document.querySelectorAll('.module-perm-check');
+  checkboxes.forEach(cb => cb.checked = checkState);
+}
+</script>
+{% endblock %}

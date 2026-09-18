@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Vigilancia Plaguicidas{% endblock %}
+{% block page_title %}Notificaciones de Intoxicación por Plaguicidas{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/plaguicidas.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 0.25rem;">
+      <i class="fa-solid fa-notes-medical" style="color: #38bdf8;"></i> Notificaciones de Plaguicidas
+    </h1>
+    <p style="color: var(--text-secondary); margin: 0; font-size: 0.9rem;">
+      Registro y seguimiento epidemiológico de intoxicaciones por plaguicidas (SIVEP)
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if puedes('plaguicidas.exportar') %}
+    <a href="{{ url_for('plaguicidas.export_excel', **request.args) }}" class="btn btn-secondary">
+      <i class="fa-solid fa-file-excel me-1" style="color: #34d399;"></i> Exportar Excel
+    </a>
+    {% endif %}
+
+    {% if puedes('plaguicidas.crear') %}
+    <a href="{{ url_for('plaguicidas.create') }}" class="btn btn-primary">
+      <i class="fa-solid fa-plus me-1"></i> Nueva Notificación
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Filtros de búsqueda -->
+<div class="card mb-4" style="padding: 1.25rem; margin-top: 10px;">
+  <form method="GET" action="{{ url_for('plaguicidas.index') }}"
+    style="display: grid; grid-template-columns: 2fr 1.5fr 1.5fr auto; gap: 1rem; align-items: end;">
+    <div>
+      <label class="form-label" style="font-size: 0.8rem; font-weight: 700; white-space: nowrap;">Buscar Sustancia /
+        Lugar</label>
+      <input type="text" name="q" class="form-control" placeholder="Ej. Organofosforado, Pachuca..."
+        value="{{ filters.q or '' }}">
+    </div>
+
+    <div>
+      <label class="form-label" style="font-size: 0.8rem; font-weight: 700; white-space: nowrap;">Jurisdicción</label>
+      <select name="jurisdiccion_id" class="form-select">
+        <option value="">-- Todas --</option>
+        {% for j in jurisdicciones %}
+        <option value="{{ j.id }}" {% if filters.jurisdiccion_id==j.id|string %}selected{% endif %}>{{ j.nombre }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="form-label" style="font-size: 0.8rem; font-weight: 700; white-space: nowrap;">Institución</label>
+      <select name="institucion_id" class="form-select">
+        <option value="">-- Todas --</option>
+        {% for inst in instituciones %}
+        <option value="{{ inst.id }}" {% if filters.institucion_id==inst.id|string %}selected{% endif %}>{{ inst.nombre
+          }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="d-flex gap-2" style="white-space: nowrap;">
+      <button type="submit" class="btn btn-primary" style="white-space: nowrap;">
+        <i class="fa-solid fa-magnifying-glass me-1"></i> Filtrar
+      </button>
+      <a href="{{ url_for('plaguicidas.index') }}" class="btn btn-secondary" title="Limpiar Filtros"
+        style="white-space: nowrap;">
+        <i class="fa-solid fa-rotate-left"></i>
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Tabla de Registros -->
+<div class="card" style="padding: 0; overflow: hidden; margin-top: 10px;">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0" style="width: 100%;">
+      <thead>
+        <tr style="background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border-color);">
+          <th style="padding: 1rem 1.25rem;">FOLIO</th>
+          <th>FECHA JUR.</th>
+          <th>MUNICIPIO</th>
+          <th>JURISDICCIÓN</th>
+          <th>SUSTANCIA / PLAGUICIDA</th>
+          <th>EDAD / SEXO</th>
+          <th>EVOLUCIÓN</th>
+          <th style="text-align: right; padding-right: 1.25rem; white-space: nowrap; width: 1%;">ACCIONES</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for n in notificaciones %}
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+          <td style="padding: 1rem 1.25rem;">
+            <span class="plaguicidas-badge-folio">{{ n.folio }}</span>
+          </td>
+          <td style="font-size: 0.88rem;">{{ n.fecha_notificacion_jurisdiccion.strftime('%d/%m/%Y') }}</td>
+          <td style="font-size: 0.88rem; font-weight: 600;">{{ n.municipio.nombre if n.municipio else '-' }}</td>
+          <td style="font-size: 0.85rem; color: var(--text-secondary);">{{ n.jurisdiccion.nombre if n.jurisdiccion else
+            '-' }}</td>
+          <td>
+            <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-primary);">{{ n.tipo_sustancia }}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">{{ n.tipo_intoxicacion }} ({{ n.lugar_exposicion
+              }})</div>
+          </td>
+          <td style="font-size: 0.85rem;">
+            {{ n.edad }} años / <span style="font-weight: 600;">{{ n.sexo }}</span>
+          </td>
+          <td>
+            {% if n.evolucion == 'Defunción' %}
+            <span class="badge badge-danger">Defunción</span>
+            {% elif n.evolucion == 'Recuperación / Alta' %}
+            <span class="badge badge-success">Alta / Recuperado</span>
+            {% else %}
+            <span class="badge badge-warning">{{ n.evolucion }}</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right; padding-right: 1.25rem; white-space: nowrap; width: 1%;">
+            <div class="btn-action-row justify-content-end">
+              {% if puedes('plaguicidas.ver') %}
+              <a href="{{ url_for('plaguicidas.detail', id=n.id) }}" class="btn btn-view-action btn-sm" title="Ver Detalle">
+                <i class="fa-solid fa-eye"></i>
+              </a>
+              {% endif %}
+
+              {% if puedes('plaguicidas.editar') %}
+              <a href="{{ url_for('plaguicidas.edit', id=n.id) }}" class="btn btn-edit-action btn-sm" title="Editar">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </a>
+              {% endif %}
+
+              {% if puedes('plaguicidas.eliminar') %}
+              <form action="{{ url_for('plaguicidas.delete', id=n.id) }}" method="POST" style="margin: 0; display: inline-block; white-space: nowrap;" onsubmit="return confirmDelete(event, 'Notificación {{ n.folio }}');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-delete-action btn-sm" title="Eliminar">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center py-5" style="color: var(--text-muted);">
+            <i class="fa-solid fa-folder-open mb-2" style="font-size: 2.5rem; opacity: 0.4;"></i>
+            <div>No se encontraron notificaciones de plaguicidas registradas.</div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  {% if pagination.pages > 1 %}
+  <div class="d-flex justify-content-between align-items-center p-3" style="border-top: 1px solid var(--border-color);">
+    <div style="font-size: 0.85rem; color: var(--text-muted);">
+      Página {{ pagination.page }} de {{ pagination.pages }} (Total: {{ pagination.total }} registros)
+    </div>
+    <div class="d-flex gap-1">
+      {% if pagination.has_prev %}
+      <a href="{{ url_for('plaguicidas.index', page=pagination.prev_num, **request.args) }}"
+        class="btn btn-secondary btn-sm">Anterior</a>
+      {% endif %}
+
+      {% if pagination.has_next %}
+      <a href="{{ url_for('plaguicidas.index', page=pagination.next_num, **request.args) }}"
+        class="btn btn-secondary btn-sm">Siguiente</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

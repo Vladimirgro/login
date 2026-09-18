@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle de Usuario - {{ user.username }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;">
+    <div>
+      <h1 style="font-size: 1.8rem; font-weight: 800;">Detalle del Usuario</h1>
+      <p style="color: var(--text-secondary);">Información completa de la cuenta @{{ user.username }}</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+      <a href="{{ url_for('users.index') }}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left me-1"></i> Volver</a>
+      {% if puedes('usuarios.editar') %}
+        <a href="{{ url_for('users.edit', user_id=user.id) }}" class="btn btn-primary"><i class="fa-solid fa-pen-to-square me-1"></i> Editar Usuario</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color);">
+      <div style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; color: #fff;">
+        {{ user.nombre[0].upper() }}
+      </div>
+      <div>
+        <h2 style="font-size: 1.4rem; font-weight: 700;">{{ user.nombre_completo }}</h2>
+        <p style="color: var(--text-secondary);">@{{ user.username }} &bull; {{ user.email }}</p>
+        <div style="margin-top: 0.5rem;">
+          {% if user.activo %}
+            <span class="badge badge-success">Cuenta Activa</span>
+          {% else %}
+            <span class="badge badge-danger">Cuenta Inactiva</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+      <div>
+        <div class="form-label">ID DE USUARIO</div>
+        <div style="font-size: 1.05rem; font-weight: 600;">#{{ user.id }}</div>
+      </div>
+
+      <div>
+        <div class="form-label">FECHA DE REGISTRO</div>
+        <div style="font-size: 1.05rem; font-weight: 600;">{{ user.fecha_creacion.strftime('%d/%m/%Y %H:%M') if user.fecha_creacion else 'N/A' }}</div>
+      </div>
+
+      <div>
+        <div class="form-label">ÚLTIMA ACTUALIZACIÓN</div>
+        <div style="font-size: 1.05rem; font-weight: 600;">{{ user.fecha_actualizacion.strftime('%d/%m/%Y %H:%M') if user.fecha_actualizacion else 'N/A' }}</div>
+      </div>
+
+      <div>
+        <div class="form-label">ÚLTIMO ACCESO</div>
+        <div style="font-size: 1.05rem; font-weight: 600;">{{ user.ultimo_acceso.strftime('%d/%m/%Y %H:%M') if user.ultimo_acceso else 'Nunca' }}</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="form-label" style="margin-bottom: 0.75rem;">ROLES ASIGNADOS</div>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        {% for r in user.roles %}
+          <span class="badge badge-primary" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;"><i class="fa-solid fa-shield-halved me-1"></i> {{ r.nombre }}</span>
+        {% else %}
+          <span style="color: var(--text-muted); font-style: italic;">Sin roles asignados</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Permisos Efectivos</h3>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      {% for p in user.get_all_permissions() %}
+        <span style="background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.85rem; font-family: monospace; color: #a5b4fc;">
+          <i class="fa-solid fa-check me-1"></i> {{ p }}
+        </span>
+      {% else %}
+        <span style="color: var(--text-muted);">Sin permisos asignados</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

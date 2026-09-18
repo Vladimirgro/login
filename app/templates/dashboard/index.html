@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard General{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+  <h1
+    style="font-size: 2rem; font-weight: 800; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+    ¡Hola, {{ user.nombre }}! <i class="fa-regular fa-hand" style="color: #fcd34d;"></i>
+  </h1>
+  <p style="color: var(--text-secondary);">
+    Bienvenido al centro de administración y control de acceso (RBAC).
+  </p>
+</div>
+
+<!-- Grid de Tarjetas de Métricas (Visibles únicamente para Administradores) -->
+{% if puedes('usuarios.ver') or tiene_rol('administrador') or tiene_rol('superadministrador') %}
+<div
+  style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+  <div class="card" style="display: flex; align-items: center; gap: 1.25rem;">
+    <div
+      style="width: 52px; height: 52px; border-radius: 12px; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); color: #818cf8; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;">
+      <i class="fa-solid fa-users"></i>
+    </div>
+    <div>
+      <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">TOTAL
+        USUARIOS</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--text-primary);">{{ stats.total_users }}</div>
+    </div>
+  </div>
+
+  <div class="card" style="display: flex; align-items: center; gap: 1.25rem;">
+    <div
+      style="width: 52px; height: 52px; border-radius: 12px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+    <div>
+      <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">USUARIOS
+        ACTIVOS</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: #34d399;">{{ stats.active_users }}</div>
+    </div>
+  </div>
+
+  <div class="card" style="display: flex; align-items: center; gap: 1.25rem;">
+    <div
+      style="width: 52px; height: 52px; border-radius: 12px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;">
+      <i class="fa-solid fa-user-shield"></i>
+    </div>
+    <div>
+      <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">ROLES
+        REGISTRADOS</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--text-primary);">{{ stats.total_roles }}</div>
+    </div>
+  </div>
+
+  <div class="card" style="display: flex; align-items: center; gap: 1.25rem;">
+    <div
+      style="width: 52px; height: 52px; border-radius: 12px; background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.3); color: #22d3ee; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;">
+      <i class="fa-solid fa-key"></i>
+    </div>
+    <div>
+      <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">PERMISOS
+        CATÁLOGO</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--text-primary);">{{ stats.total_permissions }}</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+  <!-- Acceso Rápido a Módulos según Permisos -->
+  <div class="card">
+    <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">Accesos Rápidos Directos</h2>
+    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+      Selecciona una de las opciones disponibles según tus capacidades concedidas en el sistema:
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+      {% if puedes('usuarios.ver') %}
+      <a href="{{ url_for('users.index') }}" class="btn btn-secondary"
+        style="display: flex; flex-direction: column; align-items: flex-start; padding: 1.25rem; text-align: left; height: 100%;">
+        <span style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #818cf8;"><i class="fa-solid fa-users"></i></span>
+        <span style="font-weight: 700; font-size: 0.95rem;">Gestión Usuarios</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">Administrar usuarios del
+          sistema</span>
+      </a>
+      {% endif %}
+
+      {% if puedes('roles.ver') %}
+      <a href="{{ url_for('roles.index') }}" class="btn btn-secondary"
+        style="display: flex; flex-direction: column; align-items: flex-start; padding: 1.25rem; text-align: left; height: 100%;">
+        <span style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #fbbf24;"><i
+            class="fa-solid fa-user-shield"></i></span>
+        <span style="font-weight: 700; font-size: 0.95rem;">Gestión Roles</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">Editar roles y permisos</span>
+      </a>
+      {% endif %}
+
+      {% if puedes('permisos.ver') %}
+      <a href="{{ url_for('permissions.index') }}" class="btn btn-secondary"
+        style="display: flex; flex-direction: column; align-items: flex-start; padding: 1.25rem; text-align: left; height: 100%;">
+        <span style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #22d3ee;"><i class="fa-solid fa-key"></i></span>
+        <span style="font-weight: 700; font-size: 0.95rem;">Catálogo Permisos</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">Ver capacidades globales</span>
+      </a>
+      {% endif %}
+
+      {% if puedes('iaas.ver') %}
+      <a href="{{ url_for('iaas.index') }}" class="btn btn-secondary"
+        style="display: flex; flex-direction: column; align-items: flex-start; padding: 1.25rem; text-align: left; height: 100%;">
+        <span style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #34d399;"><i
+            class="fa-solid fa-hospital-user"></i></span>
+        <span style="font-weight: 700; font-size: 0.95rem;">Vigilancia IAAS</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">Análisis e indicadores</span>
+      </a>
+      {% endif %}
+
+      {% if puedes('mmeg.ver') %}
+      <a href="{{ url_for('mmeg.index') }}" class="btn btn-secondary"
+        style="display: flex; flex-direction: column; align-items: flex-start; padding: 1.25rem; text-align: left; height: 100%;">
+        <span style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #f472b6;"><i
+            class="fa-solid fa-person-breastfeeding"></i></span>
+        <span style="font-weight: 700; font-size: 0.95rem;">Morbilidad MMEG</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">Procesamiento materno</span>
+      </a>
+      {% endif %}
+
+      {% if puedes('plaguicidas.ver') %}
+      <a href="{{ url_for('plaguicidas.index') }}" class="btn btn-secondary"
+        style="display: flex; flex-direction: column; align-items: flex-start; padding: 1.25rem; text-align: left; height: 100%;">
+        <span style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #38bdf8;"><i
+            class="fa-solid fa-notes-medical"></i></span>
+        <span style="font-weight: 700; font-size: 0.95rem;">Notificaciones Plaguicidas</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">Epidemiología plaguicidas</span>
+      </a>
+      {% endif %}
+
+
+
+
+      <a href="{{ url_for('auth.profile') }}" class="btn btn-secondary"
+        style="display: flex; flex-direction: column; align-items: flex-start; padding: 1.25rem; text-align: left; height: 100%;">
+        <span style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #a5b4fc;"><i
+            class="fa-solid fa-user-gear"></i></span>
+        <span style="font-weight: 700; font-size: 0.95rem;">Mi Perfil</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">Consultar mis permisos</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Resumen del Usuario Autenticado -->
+  <div class="card">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Tus Permisos Efectivos</h3>
+    <div style="margin-bottom: 1rem;">
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.5rem;">ROLES ACTUALES
+      </div>
+      {% for r in user.roles %}
+      <span class="badge badge-primary" style="margin-right: 0.25rem;">{{ r.nombre }}</span>
+      {% else %}
+      <span style="color: var(--text-muted); font-size: 0.85rem;">Sin rol asignado</span>
+      {% endfor %}
+    </div>
+
+    <div>
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.5rem;">CONSOLIDADOS
+        ({{ user.get_all_permissions() | length }})</div>
+      <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; max-height: 160px; overflow-y: auto;">
+        {% for p in user.get_all_permissions() %}
+        <span
+          style="background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-family: monospace; color: #a5b4fc; display: inline-flex; align-items: center; gap: 0.3rem;">
+          <i class="fa-solid fa-check" style="font-size: 0.7rem;"></i> {{ p }}
+        </span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

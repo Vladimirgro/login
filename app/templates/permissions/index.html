@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo de Permisos{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <div>
+    <h1 style="font-size: 1.8rem; font-weight: 800;">Catálogo de Permisos</h1>
+    <p style="color: var(--text-secondary);">Inventario global de permisos de acceso del sistema ({{ total_permissions }} permisos registrados)</p>
+  </div>
+  {% if puedes('permisos.gestionar') %}
+    <a href="{{ url_for('permissions.create') }}" class="btn btn-primary"><i class="fa-solid fa-key me-1"></i> Nuevo Permiso</a>
+  {% endif %}
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 2rem;">
+  {% for category, perms in permissions_grouped.items() %}
+  <div class="card">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+      <h2 style="font-size: 1.2rem; font-weight: 700; color: var(--accent-secondary); display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-folder me-1"></i> Categoría: {{ category }}
+      </h2>
+      <span class="badge badge-primary">{{ perms | length }} permiso(s)</span>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+        <thead>
+          <tr style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border-color);">
+            <th style="padding: 0.6rem 0.75rem;">ID</th>
+            <th style="padding: 0.6rem 0.75rem;">Nombre de Permiso</th>
+            <th style="padding: 0.6rem 0.75rem;">Descripción</th>
+            <th style="padding: 0.6rem 0.75rem;">Roles Asociados</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in perms %}
+          <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <td style="padding: 0.75rem; color: var(--text-muted); font-weight: 700;">#{{ p.id }}</td>
+            <td style="padding: 0.75rem; font-family: monospace; font-weight: 600; color: #a5b4fc;">{{ p.nombre }}</td>
+            <td style="padding: 0.75rem; color: var(--text-secondary);">{{ p.descripcion or 'Sin descripción' }}</td>
+            <td style="padding: 0.75rem;">
+              {% for r in p.roles %}
+                <span class="badge badge-primary" style="font-size: 0.75rem; margin-right: 0.2rem;">{{ r.nombre }}</span>
+              {% else %}
+                <span style="color: var(--text-muted); font-style: italic; font-size: 0.8rem;">Sin asignar</span>
+              {% endfor %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="text-align: center; color: var(--text-secondary);">
+    No se registran permisos en el catálogo.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

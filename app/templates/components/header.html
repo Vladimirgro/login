@@ -1,0 +1,32 @@
+<!-- Header Navegación Superior -->
+<header class="app-header">
+  <div class="header-left">
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fa-solid fa-bars"></i></button>
+    <div class="header-breadcrumb">
+      <span class="breadcrumb-item">Sistema RBAC</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current">{% block page_title %}Panel Administrativo{% endblock %}</span>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="header-user-dropdown">
+      <div class="user-trigger" id="userDropdownTrigger">
+        <div class="trigger-avatar">{{ current_user.nombre[0].upper() }}</div>
+        <span class="trigger-name">{{ current_user.username }}</span>
+        <span class="trigger-arrow"><i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></span>
+      </div>
+      <div class="dropdown-menu" id="userDropdownMenu">
+        <div class="dropdown-header">
+          <strong>{{ current_user.nombre_completo }}</strong>
+          <small>{{ current_user.email }}</small>
+        </div>
+        <div class="dropdown-divider"></div>
+        <a href="{{ url_for('auth.profile') }}" class="dropdown-item"><i class="fa-solid fa-user-gear me-2"></i> Mi Perfil</a>
+        <a href="{{ url_for('auth.change_password') }}" class="dropdown-item"><i class="fa-solid fa-key me-2"></i> Cambiar Clave</a>
+        <div class="dropdown-divider"></div>
+        <a href="{{ url_for('auth.logout') }}" class="dropdown-item text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i> Cerrar Sesión</a>
+      </div>
+    </div>
+  </div>
+</header>

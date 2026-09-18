@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Página No Encontrada (404){% endblock %}
+
+{% block content %}
+<div style="min-height: 70vh; display: flex; align-items: center; justify-content: center;">
+  <div class="card" style="max-width: 520px; text-align: center; padding: 3rem 2rem; border-color: rgba(99, 102, 241, 0.3); background: rgba(30, 41, 59, 0.9);">
+    <div style="width: 80px; height: 80px; border-radius: 20px; background: rgba(99, 102, 241, 0.15); color: var(--accent-primary); font-size: 3rem; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; border: 1px solid rgba(99, 102, 241, 0.3);">
+      <i class="fa-solid fa-magnifying-glass"></i>
+    </div>
+    <h1 style="font-size: 2.2rem; font-weight: 800; color: #818cf8; margin-bottom: 0.75rem;">404 Not Found</h1>
+    <h2 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);">Página No Encontrada</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.95rem; line-height: 1.6;">
+      La dirección web a la que intentas acceder no existe, ha sido movida o ya no se encuentra disponible.
+    </p>
+
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+      <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary"><i class="fa-solid fa-chart-line me-1"></i> Ir al Dashboard</a>
+      <a href="javascript:history.back()" class="btn btn-secondary"><i class="fa-solid fa-rotate-left me-1"></i> Volver</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

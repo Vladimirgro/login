@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Error Interno del Servidor (500){% endblock %}
+
+{% block content %}
+<div style="min-height: 70vh; display: flex; align-items: center; justify-content: center;">
+  <div class="card" style="max-width: 520px; text-align: center; padding: 3rem 2rem; border-color: rgba(239, 68, 68, 0.3); background: rgba(30, 41, 59, 0.9);">
+    <div style="width: 80px; height: 80px; border-radius: 20px; background: rgba(239, 68, 68, 0.15); color: #ef4444; font-size: 3rem; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; border: 1px solid rgba(239, 68, 68, 0.3);">
+      <i class="fa-solid fa-bug"></i>
+    </div>
+    <h1 style="font-size: 2.2rem; font-weight: 800; color: #f87171; margin-bottom: 0.75rem;">500 Internal Error</h1>
+    <h2 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);">Error Interno del Servidor</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.95rem; line-height: 1.6;">
+      Ocurrió un inconveniente inesperado al procesar tu solicitud. El detalle técnico ha sido registrado para su análisis.
+    </p>
+
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+      <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary"><i class="fa-solid fa-chart-line me-1"></i> Ir al Dashboard</a>
+      <a href="javascript:history.back()" class="btn btn-secondary"><i class="fa-solid fa-rotate-left me-1"></i> Volver</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

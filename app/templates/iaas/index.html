@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Vigilancia e Indicadores IAAS{% endblock %}
+{% block page_title %}Vigilancia Epidemiológica IAAS{% endblock %}
+
+{% block content %}
+<!-- Overlay de Carga (Spinner de Espera) -->
+<div id="processingOverlay" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center; text-align: center;">
+  <div style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 2.5rem 3rem; border-radius: 16px; box-shadow: var(--shadow-modal); max-width: 480px; width: 90%;">
+    <div style="font-size: 3.5rem; color: #60a5fa; margin-bottom: 1.25rem;">
+      <i class="fa-solid fa-circle-notch fa-spin"></i>
+    </div>
+    <h3 style="font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem;">Procesando Datos e Indicadores IAAS</h3>
+    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem; line-height: 1.5;">
+      Aplicando filtros de fecha, agrupando microorganismos y construyendo los reportes descargables en Excel. Por favor no cierres la ventana...
+    </p>
+    <div class="badge badge-success" style="font-size: 0.85rem; padding: 0.55rem 1.1rem; display: inline-flex; align-items: center; gap: 0.5rem;">
+      <i class="fa-solid fa-gear fa-spin"></i> Procesando archivo en segundo plano...
+    </div>
+  </div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <div>
+    <h1 style="font-size: 1.8rem; font-weight: 800; display: flex; align-items: center; gap: 0.6rem;">
+      <i class="fa-solid fa-hospital-user" style="color: var(--accent-secondary);"></i>
+      Módulo de Vigilancia IAAS
+    </h1>
+    <p style="color: var(--text-secondary);">Procesamiento de datos epidemiológicos, filtrado por fechas y generación de reportes e indicadores acumulados en Excel.</p>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+  <h2 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+    <i class="fa-solid fa-sliders" style="color: var(--accent-primary);"></i>
+    Configuración de Parámetros y Carga de Datos
+  </h2>
+
+  <form id="iaasForm" method="POST" action="{{ url_for('iaas.procesar') }}" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+      <div class="form-group">
+        <label class="form-label" for="fecha_inicio">
+          <i class="fa-regular fa-calendar-days me-1"></i> Fecha de Inicio:
+        </label>
+        <input type="date" id="fecha_inicio" name="fecha_inicio" class="form-control" value="{{ fecha_inicio or '2026-01-01' }}">
+        <span style="font-size: 0.78rem; color: var(--text-muted);">Filtro por fecha de inicio de síntomas (FEC_INI_SINT).</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="fecha_fin">
+          <i class="fa-regular fa-calendar-check me-1"></i> Fecha Fin:
+        </label>
+        <input type="date" id="fecha_fin" name="fecha_fin" class="form-control" value="{{ fecha_fin or '2026-07-31' }}">
+        <span style="font-size: 0.78rem; color: var(--text-muted);">Límite superior del período a evaluar.</span>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 1.5rem;">
+      <label class="form-label" for="archivo_csv" style="font-weight: 700;">
+        <i class="fa-solid fa-file-csv me-1" style="color: #60a5fa;"></i> Archivo de Datos CSV o Excel <span style="color: var(--accent-danger);">* (Requerido)</span>:
+      </label>
+      <input type="file" id="archivo_csv" name="archivo_csv" class="form-control" accept=".csv,.xlsx,.xls" required>
+      <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;">
+        <span class="badge badge-warning" style="margin-right: 0.5rem;"><i class="fa-solid fa-paperclip me-1"></i> Adjunto Obligatorio</span>
+        <span>Sube el archivo CSV o Excel (.csv, .xlsx) con la base de datos de casos IAAS a procesar.</span>
+      </div>
+      <div id="fileValidationAlert" style="display: none; margin-top: 0.75rem;"></div>
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary" style="padding: 0.85rem 1.75rem; font-weight: 700;">
+        <i class="fa-solid fa-gears me-2"></i> Procesar Datos y Generar Exportables Excel
+      </button>
+    </div>
+  </form>
+</div>
+
+{% if results %}
+<div class="card" style="margin-bottom: 2rem; border-color: rgba(16, 185, 129, 0.3); background: rgba(30, 41, 59, 0.95);">
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+    <div>
+      <h2 style="font-size: 1.3rem; font-weight: 800; color: #34d399; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-circle-check"></i> Resultado del Procesamiento IAAS
+      </h2>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">Resumen de registros analizados e indicadores generados</p>
+    </div>
+    <span class="badge badge-success" style="font-size: 0.85rem;">ID Ejecución: #{{ results.run_id }}</span>
+  </div>
+
+  <!-- Métricas del Resultado -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+    <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 10px; border: 1px solid var(--border-color);">
+      <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">REGISTROS TOTALES</div>
+      <div style="font-size: 1.5rem; font-weight: 800; color: #fff;">{{ results.total_original }}</div>
+    </div>
+
+    <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 10px; border: 1px solid var(--border-color);">
+      <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">FILTRADOS POR FECHA</div>
+      <div style="font-size: 1.5rem; font-weight: 800; color: #34d399;">{{ results.total_filtrado }}</div>
+    </div>
+
+    <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 10px; border: 1px solid var(--border-color); grid-column: span 2;">
+      <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">PERÍODO EVALUADO</div>
+      <div style="font-size: 1.1rem; font-weight: 700; color: #a5b4fc;">
+        <i class="fa-regular fa-calendar me-1"></i> {{ results.fecha_inicio }} &nbsp;➔&nbsp; {{ results.fecha_fin }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de Archivos de Exportación Listos para Descarga -->
+  <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+    <i class="fa-solid fa-file-excel" style="color: #10b981;"></i> Archivos de Exportación Generados para Descarga
+  </h3>
+
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+      <thead>
+        <tr style="background: rgba(15, 23, 42, 0.8); border-bottom: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase;">
+          <th style="padding: 0.8rem 1rem;">Archivo Excel</th>
+          <th style="padding: 0.8rem 1rem;">Descripción / Tipo de Reporte</th>
+          <th style="padding: 0.8rem 1rem;">Tamaño</th>
+          <th style="padding: 0.8rem 1rem; text-align: right;">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for arch in results.archivos %}
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: var(--transition-fast);">
+          <td style="padding: 0.85rem 1rem; font-weight: 700; color: #60a5fa; font-family: monospace; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-file-excel" style="color: #10b981; font-size: 1.1rem;"></i>
+            {{ arch.nombre }}
+          </td>
+          <td style="padding: 0.85rem 1rem; color: var(--text-secondary);">{{ arch.descripcion }}</td>
+          <td style="padding: 0.85rem 1rem; font-size: 0.8rem; color: var(--text-muted);">{{ arch.tamano }}</td>
+          <td style="padding: 0.85rem 1rem; text-align: right;">
+            {% if puedes('iaas.exportar') %}
+              <a href="{{ url_for('iaas.descargar', run_id=arch.run_id, filename=arch.nombre) }}" class="btn btn-primary" style="padding: 0.4rem 0.85rem; font-size: 0.8rem; gap: 0.4rem;">
+                <i class="fa-solid fa-download"></i> Descargar
+              </a>
+            {% else %}
+              <span style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;">Sin permiso de descarga</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('iaasForm');
+  const fileInput = document.getElementById('archivo_csv');
+  const alertBox = document.getElementById('fileValidationAlert');
+  const overlay = document.getElementById('processingOverlay');
+
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      // Validar si hay un archivo seleccionado
+      if (!fileInput.files || fileInput.files.length === 0) {
+        e.preventDefault();
+        alertBox.style.display = 'block';
+        alertBox.innerHTML = '<div class="alert alert-warning" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fcd34d; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation me-2"></i> <strong>Atención:</strong> Es necesario adjuntar un archivo CSV o Excel (.csv, .xlsx) para realizar el procesamiento.</div>';
+        fileInput.style.borderColor = 'var(--accent-danger)';
+        fileInput.focus();
+        return false;
+      }
+
+      // Ocultar alertas de error
+      alertBox.style.display = 'none';
+      fileInput.style.borderColor = 'var(--border-color)';
+
+      // Mostrar spinner overlay de espera
+      overlay.style.display = 'flex';
+    });
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener('change', function() {
+      if (fileInput.files && fileInput.files.length > 0) {
+        alertBox.style.display = 'none';
+        fileInput.style.borderColor = 'var(--border-color)';
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

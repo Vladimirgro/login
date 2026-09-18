@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+  <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+    <div>
+      <h1 style="font-size: 1.8rem; font-weight: 800;">{{ title }}</h1>
+      <p style="color: var(--text-secondary);">Agrega una nueva capacidad atómica al catálogo de permisos</p>
+    </div>
+    <a href="{{ url_for('permissions.index') }}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left me-1"></i> Volver al Catálogo</a>
+  </div>
+
+  <div class="card">
+    <form method="POST" action="" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        {{ form.nombre.label(class="form-label") }}
+        {{ form.nombre(class="form-control", placeholder="ej. reportes.exportar", autofocus=true) }}
+        {% for error in form.nombre.errors %}
+          <div class="form-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.categoria.label(class="form-label") }}
+        {{ form.categoria(class="form-control", placeholder="ej. Reportes") }}
+        {% for error in form.categoria.errors %}
+          <div class="form-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.descripcion.label(class="form-label") }}
+        {{ form.descripcion(class="form-control", placeholder="Permite exportar informes administrativos a PDF/Excel") }}
+        {% for error in form.descripcion.errors %}
+          <div class="form-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+        {{ form.submit(class="btn btn-primary", style="flex: 1;") }}
+        <a href="{{ url_for('permissions.index') }}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

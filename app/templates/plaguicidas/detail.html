@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle Folio {{ notificacion.folio }}{% endblock %}
+{% block page_title %}Ficha Epidemiológica de Intoxicación{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/plaguicidas.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <a href="{{ url_for('plaguicidas.index') }}" class="btn btn-secondary btn-sm mb-3">
+      <i class="fa-solid fa-arrow-left me-1"></i> Regresar al Listado
+    </a>
+    <h1 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 0.25rem;">
+      Notificación <span class="plaguicidas-badge-folio">{{ notificacion.folio }}</span>
+    </h1>
+    <p style="color: var(--text-secondary); margin: 0; font-size: 0.9rem;">
+      Registrada el {{ notificacion.created_at.strftime('%d/%m/%Y %H:%M') }}
+    </p>
+  </div>
+  <div class="btn-action-row">
+    {% if puedes('plaguicidas.editar') %}
+    <a href="{{ url_for('plaguicidas.edit', id=notificacion.id) }}" class="btn btn-edit-action">
+      <i class="fa-solid fa-pen-to-square me-1"></i> Editar Registro
+    </a>
+    {% endif %}
+
+    {% if puedes('plaguicidas.eliminar') %}
+    <form action="{{ url_for('plaguicidas.delete', id=notificacion.id) }}" method="POST" style="margin: 0; display: inline-block; white-space: nowrap;" onsubmit="return confirmDelete(event, 'Notificación {{ notificacion.folio }}');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-delete-action">
+        <i class="fa-solid fa-trash-can me-1"></i> Eliminar
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<!-- SECCIÓN 1: DATOS DE IDENTIFICACIÓN DE LA UNIDAD -->
+<div class="section-card">
+  <div class="section-card-header">
+    <h5><i class="fa-solid fa-hospital text-success me-1"></i> 1. Datos de Identificación de la Unidad y Notificante</h5>
+  </div>
+  <div class="section-card-body">
+    <div class="grid-section-3col">
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">FECHA NOTIF. JURISDICCIÓN</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">{{ notificacion.fecha_notificacion_jurisdiccion.strftime('%d/%m/%Y') }}</div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">FECHA NOTIF. ESTADO</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">{{ notificacion.fecha_notificacion_estado.strftime('%d/%m/%Y') }}</div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">INSTITUCIÓN</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">{{ notificacion.institucion.nombre if notificacion.institucion else '-' }}</div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">JURISDICCIÓN SANITARIA</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">{{ notificacion.jurisdiccion.nombre if notificacion.jurisdiccion else '-' }}</div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">MUNICIPIO</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">{{ notificacion.municipio.nombre if notificacion.municipio else '-' }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECCIÓN 2: DATOS DEL PACIENTE -->
+<div class="section-card">
+  <div class="section-card-header">
+    <h5><i class="fa-solid fa-user text-primary me-1"></i> 2. Datos del Paciente</h5>
+  </div>
+  <div class="section-card-body">
+    <div class="grid-section-3col">
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">EDAD (AÑOS)</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">{{ notificacion.edad }} años</div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">SEXO</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">{{ notificacion.sexo }}</div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">LUGAR DE RESIDENCIA</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">{{ notificacion.lugar_residencia }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECCIÓN 3: DATOS SOBRE LA INTOXICACIÓN -->
+<div class="section-card">
+  <div class="section-card-header">
+    <h5><i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> 3. Datos sobre la Intoxicación</h5>
+  </div>
+  <div class="section-card-body">
+    <div class="grid-section-3col">
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">TIPO DE SUSTANCIA / PLAGUICIDA</div>
+        <div style="font-weight: 800; font-size: 1.05rem; color: var(--text-primary);">{{ notificacion.tipo_sustancia }}</div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">CLASIFICACIÓN DEL CASO</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">{{ notificacion.tipo_caso }}</div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">LUGAR DE EXPOSICIÓN</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">
+          {{ notificacion.lugar_exposicion }}
+          {% if notificacion.otro_lugar_exposicion %}
+          <span style="color: var(--text-secondary); font-weight: 500;">({{ notificacion.otro_lugar_exposicion }})</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">TIPO DE INTOXICACIÓN</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">
+          {{ notificacion.tipo_intoxicacion }}
+          {% if notificacion.otro_tipo_intoxicacion %}
+          <span style="color: var(--text-secondary); font-weight: 500;">({{ notificacion.otro_tipo_intoxicacion }})</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">MEDIO CONTAMINADO</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">
+          {{ notificacion.medio_contaminado }}
+          {% if notificacion.otro_medio_contaminado %}
+          <span style="color: var(--text-secondary); font-weight: 500;">({{ notificacion.otro_medio_contaminado }})</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">VÍA DE EXPOSICIÓN</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">{{ notificacion.via_exposicion }}</div>
+      </div>
+
+      <!-- Manifestaciones Clínicas -->
+      <div class="grid-span-full mt-2">
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.5rem;">
+          <i class="fa-solid fa-notes-medical text-danger me-1"></i> MANIFESTACIONES CLÍNICAS OBSERVADAS
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          {% for m in notificacion.manifestaciones %}
+          <span class="badge badge-primary" style="font-size: 0.85rem; padding: 0.4rem 0.75rem;">{{ m.nombre }}</span>
+          {% else %}
+          <span style="color: var(--text-muted); font-size: 0.88rem;">Sin manifestaciones registradas</span>
+          {% endfor %}
+        </div>
+        {% if notificacion.otra_manifestacion %}
+        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.35rem;">
+          <strong>Otra manifestación:</strong> {{ notificacion.otra_manifestacion }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Tratamiento Indicado -->
+      <div class="grid-span-full mt-2">
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.5rem;">
+          <i class="fa-solid fa-kit-medical text-info me-1"></i> TRATAMIENTO INDICADO
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for t in notificacion.tratamientos %}
+          <span class="badge badge-success" style="font-size: 0.85rem; padding: 0.4rem 0.75rem;">{{ t.nombre }}</span>
+          {% else %}
+          <span style="color: var(--text-muted); font-size: 0.88rem;">Sin tratamientos específicos registrados</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="grid-span-full my-2">
+        <hr style="border-color: var(--border-color, #334155); margin: 0.5rem 0;">
+      </div>
+
+      <!-- Evolución -->
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">EVOLUCIÓN</div>
+        <div>
+          {% if notificacion.evolucion == 'Defunción' %}
+          <span class="badge badge-danger" style="font-size: 0.85rem;">Defunción</span>
+          {% elif notificacion.evolucion == 'Recuperación / Alta' %}
+          <span class="badge badge-success" style="font-size: 0.85rem;">Alta / Recuperado</span>
+          {% else %}
+          <span class="badge badge-warning" style="font-size: 0.85rem;">{{ notificacion.evolucion }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if notificacion.evolucion == 'Defunción' or notificacion.fecha_defuncion %}
+      <div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">FECHA DE DEFUNCIÓN</div>
+        <div style="font-weight: 700; font-size: 0.95rem;">
+          {{ notificacion.fecha_defuncion.strftime('%d/%m/%Y') if notificacion.fecha_defuncion else '-' }}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Observaciones -->
+      <div class="grid-span-full mt-2">
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">OBSERVACIONES</div>
+        <p style="color: var(--text-primary); background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); padding: 0.75rem 1rem; border-radius: 8px; margin-top: 0.4rem; font-size: 0.9rem;">
+          {{ notificacion.observaciones or 'Sin observaciones adicionales.' }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

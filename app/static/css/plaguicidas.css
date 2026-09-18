@@ -1,0 +1,296 @@
+/* Estilos para el módulo de Vigilancia Epidemiológica de Plaguicidas */
+
+/* Layout CSS Grid para Secciones */
+.grid-section-3col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+}
+
+.grid-section-2col {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+}
+
+.grid-span-full {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 992px) {
+    .grid-section-3col {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .grid-section-3col,
+    .grid-section-2col {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Tarjetas de Sección */
+.section-card {
+  background-color: var(--bg-card, #1e293b);
+  border: 1px solid var(--border-color, #334155);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  margin-bottom: 1.75rem;
+  overflow: hidden;
+}
+
+.section-card-header {
+  background-color: rgba(15, 23, 42, 0.7);
+  border-bottom: 1px solid var(--border-color, #334155);
+  padding: 1rem 1.25rem;
+}
+
+.section-card-header h5 {
+  margin: 0;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.section-card-body {
+  padding: 1.5rem;
+}
+
+/* Checkbox Grid para Manifestaciones y Tratamientos */
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.checkbox-card {
+  border: 1px solid var(--border-color, #334155);
+  border-radius: 8px;
+  padding: 0.6rem 0.85rem;
+  background-color: rgba(15, 23, 42, 0.5);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+}
+
+.checkbox-card:hover {
+  background-color: rgba(56, 189, 248, 0.08);
+  border-color: #38bdf8;
+}
+
+.checkbox-card input[type="checkbox"] {
+  margin-right: 0.6rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: #0284c7;
+  cursor: pointer;
+}
+
+.checkbox-card label {
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.9rem;
+  user-select: none;
+  color: var(--text-primary, #f8fafc);
+}
+
+/* Campos Condicionales */
+.conditional-field-wrapper,
+.conditional-container {
+  transition: all 0.3s ease-in-out;
+}
+
+.conditional-field-wrapper.d-none,
+.conditional-container.d-none {
+  display: none !important;
+}
+
+/* Formato y diseño personalizado para todos los <select> */
+select.form-select,
+.form-select {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border: 1px solid #334155 !important;
+    border-radius: 8px !important;
+    padding: 0.625rem 2.25rem 0.625rem 0.875rem !important;
+    font-size: 0.925rem !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    min-height: 44px !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%3cf8fafc' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 0.75rem center !important;
+    background-size: 16px 12px !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+    cursor: pointer;
+}
+
+select.form-select:hover,
+.form-select:hover {
+    border-color: #475569 !important;
+    background-color: #162032 !important;
+}
+
+select.form-select:focus,
+.form-select:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+    outline: none !important;
+    background-color: #0f172a !important;
+}
+
+select.form-select option,
+.form-select option {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    padding: 10px !important;
+    font-size: 0.925rem !important;
+}
+
+/* Formato para Form Controls y Date Inputs */
+.form-control {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border: 1px solid #334155 !important;
+    border-radius: 8px !important;
+    padding: 0.625rem 0.875rem !important;
+    font-size: 0.925rem !important;
+    min-height: 44px !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.form-control:hover {
+    border-color: #475569 !important;
+}
+
+.form-control:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+    outline: none !important;
+}
+
+.form-control::placeholder {
+    color: #64748b !important;
+    opacity: 1;
+}
+
+/* Icono de Calendario Blanco */
+input[type="date"].form-control {
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+input[type="date"].form-control::-webkit-calendar-picker-indicator {
+    filter: brightness(0) invert(1) !important;
+    cursor: pointer;
+    opacity: 0.95;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+input[type="date"].form-control::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+/* Labels y Asteriscos */
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary, #f8fafc);
+    margin-bottom: 0.4rem;
+}
+
+.required-asterisk {
+    color: #ef4444;
+    font-weight: bold;
+    margin-left: 2px;
+}
+
+.plaguicidas-badge-folio {
+    font-family: monospace;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: rgba(14, 165, 233, 0.15);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+@media (max-width: 768px) {
+  .checkbox-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Botones de Acción Personalizados en una sola fila */
+.btn-action-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 0.5rem !important;
+    white-space: nowrap !important;
+}
+
+.btn-edit-action {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    border: none !important;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3) !important;
+    transition: all 0.2s ease !important;
+    white-space: nowrap !important;
+}
+
+.btn-edit-action:hover {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.45) !important;
+}
+
+.btn-delete-action {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    border: none !important;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3) !important;
+    transition: all 0.2s ease !important;
+    white-space: nowrap !important;
+}
+
+.btn-delete-action:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.45) !important;
+}
+
+.btn-view-action {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    border: none !important;
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3) !important;
+    transition: all 0.2s ease !important;
+    white-space: nowrap !important;
+}
+
+.btn-view-action:hover {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.45) !important;
+}
+
