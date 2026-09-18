@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from app.forms.auth_forms import (
     LoginForm,
@@ -79,12 +79,14 @@ def forgot_password():
         if user:
             token = AuthService.generate_reset_token(user)
             reset_url = url_for('auth.reset_password', token=token, _external=True)
-            # En producción se enviaría por e-mail, mostramos el enlace simulado en Flash para desarrollo:
-            flash(f'Instrucciones enviadas. Enlace simulado de restablecimiento: {reset_url}', 'info')
-        else:
-            # Por seguridad no revelamos si existe o no el correo
-            flash('Si el correo electrónico está registrado, recibirás las instrucciones de recuperación.', 'info')
+            if current_app.config.get('DEBUG'):
+                current_app.logger.info(
+                    '[DEV PASSWORD RESET] Enlace de recuperación para %s: %s',
+                    user.email,
+                    reset_url
+                )
 
+        flash('Si el correo electrónico está registrado, recibirás las instrucciones de recuperación.', 'info')
         return redirect(url_for('auth.login'))
 
     return render_template('auth/forgot_password.html', form=form)
