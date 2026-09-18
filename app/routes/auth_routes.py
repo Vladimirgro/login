@@ -8,7 +8,6 @@ from app.forms.auth_forms import (
     ResetPasswordForm
 )
 from app.services.auth_service import AuthService
-from app.extensions import db
 
 auth_bp = Blueprint('auth', __name__, template_folder='../templates/auth')
 
@@ -75,9 +74,7 @@ def forgot_password():
 
     form = ForgotPasswordForm()
     if form.validate_on_submit():
-        user = AuthService.authenticate.__globals__['Usuario'].query.filter_by(
-            email=form.email.data.strip().lower()
-        ).first()
+        user = AuthService.get_user_by_email(form.email.data)
 
         if user:
             token = AuthService.generate_reset_token(user)

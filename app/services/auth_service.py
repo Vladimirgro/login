@@ -8,6 +8,13 @@ from app.models.rol import Rol
 class AuthService:
 
     @staticmethod
+    def get_user_by_email(email):
+        """Busca un usuario activo o inactivo por su correo electrónico normalizado."""
+        if not email or not email.strip():
+            return None
+        return Usuario.query.filter_by(email=email.strip().lower()).first()
+
+    @staticmethod
     def authenticate(login_input, password):
         """Busca un usuario por username o email y valida su clave y estado activo."""
         login_clean = login_input.strip()
