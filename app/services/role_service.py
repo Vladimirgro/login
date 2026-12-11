@@ -2,8 +2,8 @@ from app.extensions import db
 from app.models.rol import Rol
 from app.models.permiso import Permiso
 
-class RoleService:
 
+class RoleService:
     @staticmethod
     def get_all_roles():
         return Rol.query.order_by(Rol.id.asc()).all()
@@ -16,7 +16,7 @@ class RoleService:
     def create_role(nombre, descripcion, permission_ids=None):
         rol = Rol(
             nombre=nombre.strip().lower(),
-            descripcion=descripcion.strip() if descripcion else None
+            descripcion=descripcion.strip() if descripcion else None,
         )
         if permission_ids:
             permisos = Permiso.query.filter(Permiso.id.in_(permission_ids)).all()
@@ -40,8 +40,10 @@ class RoleService:
 
     @staticmethod
     def delete_role(rol):
-        if rol.nombre in ['superadministrador', 'administrador', 'usuario']:
-            raise ValueError(f"El rol del sistema '{rol.nombre}' es protegido y no puede eliminarse.")
+        if rol.nombre in ["superadministrador", "administrador", "usuario"]:
+            raise ValueError(
+                f"El rol del sistema '{rol.nombre}' es protegido y no puede eliminarse."
+            )
 
         db.session.delete(rol)
         db.session.commit()

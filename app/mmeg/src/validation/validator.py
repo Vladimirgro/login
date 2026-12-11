@@ -15,7 +15,7 @@ class DataValidation:
             "is_valid": True,
             "total_rows": len(self.df),
             "missing_columns": [],
-            "warnings": []
+            "warnings": [],
         }
 
         # 1. Validar que el DataFrame no esté vacío

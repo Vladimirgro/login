@@ -21,10 +21,10 @@ def filter_erroneous_dates(df: pd.DataFrame, current_year: int) -> pd.DataFrame:
 
 
 def filter_inopportune_cases(df: pd.DataFrame) -> pd.DataFrame:
-    """Retorna sub-DataFrame de casos inoportunos (NOTIFICA_24HR_DIAS != 0 y != 1 o nulo)."""
-    if "NOTIFICA_24HR_DIAS" not in df.columns:
+    """Retorna sub-DataFrame de casos inoportunos (NOTIFICA_24HRS != 0 y != 1 o nulo)."""
+    if "NOTIFICA_24HRS" not in df.columns:
         return df.head(0)
 
-    dias_num = pd.to_numeric(df["NOTIFICA_24HR_DIAS"], errors="coerce")
+    dias_num = pd.to_numeric(df["NOTIFICA_24HRS"], errors="coerce")
     mask_inoportunos = (~dias_num.isin([0, 1])) | (dias_num.isna())
     return df[mask_inoportunos].copy()

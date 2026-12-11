@@ -2,14 +2,12 @@ import os
 import logging
 from typing import Union, Optional
 import pandas as pd
+
 # Configuración básica de logs (puede ser heredada del script principal)
 logger = logging.getLogger(__name__)
 
 
-def load_csv(
-    path: Union[str, os.PathLike],
-    **kwargs
-) -> Optional[pd.DataFrame]:
+def load_csv(path: Union[str, os.PathLike], **kwargs) -> Optional[pd.DataFrame]:
     """
     Carga un archivo CSV y retorna un DataFrame de Pandas de manera segura.
 
@@ -50,9 +48,7 @@ def load_csv(
 
 
 def load_excel(
-    path: Union[str, os.PathLike], 
-    sheet_name: Union[str, int, list, None] = 0,
-    **kwargs
+    path: Union[str, os.PathLike], sheet_name: Union[str, int, list, None] = 0, **kwargs
 ) -> Optional[pd.DataFrame]:
     """
     Carga un archivo Excel y retorna un DataFrame de Pandas de manera segura.
@@ -63,7 +59,7 @@ def load_excel(
     sheet_name : str, int, list o None, por defecto 0
         Nombre o índice de la(s) hoja(s) que se desean cargar.
     **kwargs : dict
-        Argumentos adicionales de configuración que serán pasados directamente 
+        Argumentos adicionales de configuración que serán pasados directamente
         a la función `pd.read_excel` (ej. usecols, skiprows, parse_dates, dtype).
     Retorna:
     --------
@@ -75,20 +71,17 @@ def load_excel(
         logger.error(f"El archivo especificado no existe en la ruta: {path}")
         return None
     # 2. Validación de extensión del archivo
-    extensiones_soportadas = ('.xlsx', '.xls', '.xlsm', '.xlsb', '.odf', '.ods', '.odt')
+    extensiones_soportadas = (".xlsx", ".xls", ".xlsm", ".xlsb", ".odf", ".ods", ".odt")
     if not str(path).lower().endswith(extensiones_soportadas):
-        logger.warning(f"El archivo '{path}' no parece tener una extensión de Excel estándar.")
+        logger.warning(
+            f"El archivo '{path}' no parece tener una extensión de Excel estándar."
+        )
     try:
         # 3. Carga genérica usando parámetros dinámicos
         # Aseguramos el motor openpyxl por defecto para archivos modernos si no se especifica otro
         engine = kwargs.pop("engine", "openpyxl")
-        
-        df = pd.read_excel(
-            path,
-            sheet_name=sheet_name,
-            engine=engine,
-            **kwargs
-        )
+
+        df = pd.read_excel(path, sheet_name=sheet_name, engine=engine, **kwargs)
         logger.info(
             f"Archivo Excel '{os.path.basename(path)}' cargado exitosamente. "
             f"Dimensiones: {df.shape[0]} filas x {df.shape[1]} columnas."

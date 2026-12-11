@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes Excel / PDF · Módulo EDAS{% endblock %}
+{% block page_title %}EDAS · Reportes Formateados{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/edas.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="edas-scope">
+  {% include "edas/_subnav.html" %}
+
+  <section class="card">
+    <h1 style="font-size: 1.45rem; font-weight: 800; color: #fff; margin-bottom: 0.35rem;">
+      <i class="fa-solid fa-file-excel me-2" style="color: #34d399;"></i> Reportes Formateados en Excel y PDF
+    </h1>
+    <p style="color: var(--text-secondary); font-size: 0.92rem;">
+      Selecciona un reporte predefinido para visualizarlo en HTML o descargarlo en Excel/PDF con su formato institucional.
+    </p>
+
+    <div class="edas-cards-grid">
+      {% for report in reports %}
+        <article class="edas-mini-card">
+          <div>
+            <h3>{{ report.title }}</h3>
+            <p>{{ report.description }}</p>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">
+              Hoja Excel: <code>{{ report.excel_sheet_name }}</code>
+            </p>
+          </div>
+          <div class="edas-actions">
+            {% if report.custom_view_endpoint %}
+              <a class="btn btn-edas-primary" href="{{ url_for(report.custom_view_endpoint) }}">
+                <i class="fa-solid fa-eye me-1"></i> Ver informe HTML
+              </a>
+            {% else %}
+              <a class="btn btn-secondary" href="{{ url_for('edas.query_explorer', preset=report.key) }}">
+                <i class="fa-solid fa-database me-1"></i> Abrir en MDX
+              </a>
+            {% endif %}
+            {% if puedes('edas.exportar') %}
+              <a class="btn btn-edas-success" href="{{ url_for(report.custom_excel_endpoint or 'edas.download_predefined_report', **({} if report.custom_excel_endpoint else {'report_key': report.key})) }}">
+                <i class="fa-solid fa-file-excel me-1"></i> Descargar .xlsx
+              </a>
+              {% if report.key == 'edas_tula_2025_2026' %}
+                <a class="btn btn-edas-pdf-all" href="{{ url_for('edas.edas_all_jurisdictions_pdf') }}">
+                  <i class="fa-solid fa-file-zipper me-1"></i> Todas las jurisdicciones (PDF .zip)
+                </a>
+              {% endif %}
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

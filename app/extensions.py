@@ -8,6 +8,6 @@ migrate = Migrate()
 login_manager = LoginManager()
 csrf = CSRFProtect()
 
-login_manager.login_view = 'auth.login'
-login_manager.login_message = 'Por favor inicie sesión para acceder a esta página.'
-login_manager.login_message_category = 'warning'
+login_manager.login_view = "auth.login"
+login_manager.login_message = "Por favor inicie sesión para acceder a esta página."
+login_manager.login_message_category = "warning"

@@ -1,5 +1,6 @@
 from flask_login import current_user
 
+
 def register_context_processors(app):
     """Registra funciones helper de permisos y roles globales para Jinja2."""
 

@@ -4,9 +4,7 @@ import pandas as pd
 def _validar_columna(df, nombre_columna):
     """Verifica que la columna exista en el DataFrame."""
     if nombre_columna not in df.columns:
-        raise ValueError(
-            f"La columna '{nombre_columna}' no existe en el DataFrame."
-        )
+        raise ValueError(f"La columna '{nombre_columna}' no existe en el DataFrame.")
 
 
 def _parsear_fecha(fecha, nombre_parametro):
@@ -14,17 +12,10 @@ def _parsear_fecha(fecha, nombre_parametro):
     try:
         return pd.to_datetime(fecha)
     except Exception as e:
-        raise ValueError(
-            f"Error al convertir '{nombre_parametro}' a datetime: {e}"
-        )
+        raise ValueError(f"Error al convertir '{nombre_parametro}' a datetime: {e}")
 
 
-def filtrar_rango_fechas(
-    df,
-    fecha_inicio,
-    fecha_fin,
-    columna_fecha="FEC_INI_SINT_DT"
-):
+def filtrar_rango_fechas(df, fecha_inicio, fecha_fin, columna_fecha="FEC_INI_SINT_DT"):
     """
     Filtra filas dentro de un rango de fechas en una columna.
 
@@ -51,18 +42,10 @@ def filtrar_rango_fechas(
     df = df.copy()
     df[columna_fecha] = pd.to_datetime(df[columna_fecha], errors="coerce")
 
-    return df[
-        (df[columna_fecha] >= fecha_inicio)
-        &
-        (df[columna_fecha] <= fecha_fin)
-    ]
+    return df[(df[columna_fecha] >= fecha_inicio) & (df[columna_fecha] <= fecha_fin)]
 
 
-def filtrar_reporte_iaas(
-    df,
-    tipo_iaas=None,
-    columna="TIPO_IAAS_AGRUPADO"
-):
+def filtrar_reporte_iaas(df, tipo_iaas=None, columna="TIPO_IAAS_AGRUPADO"):
     """
     Filtra el DataFrame por el tipo de IAAS agrupado.
 

@@ -20,9 +20,13 @@ class DataExport:
         """Genera el reporte en Excel Estatal."""
         return generate_excel_report(self.df, excel_path=excel_path)
 
-    def generate_excel_by_institution(self, output_dir: str, base_file_name: str = "MorbilidadMaterna") -> list:
+    def generate_excel_by_institution(
+        self, output_dir: str, base_file_name: str = "MorbilidadMaterna"
+    ) -> list:
         """Crea archivos .xlsx por cada institución o grupo."""
-        return generate_excel_by_institution(self.df, output_dir=output_dir, base_file_name=base_file_name)
+        return generate_excel_by_institution(
+            self.df, output_dir=output_dir, base_file_name=base_file_name
+        )
 
 
 __all__ = [

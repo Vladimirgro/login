@@ -3,13 +3,13 @@ from app.forms.auth_forms import (
     RegisterForm,
     ChangePasswordForm,
     ForgotPasswordForm,
-    ResetPasswordForm
+    ResetPasswordForm,
 )
 
 __all__ = [
-    'LoginForm',
-    'RegisterForm',
-    'ChangePasswordForm',
-    'ForgotPasswordForm',
-    'ResetPasswordForm'
+    "LoginForm",
+    "RegisterForm",
+    "ChangePasswordForm",
+    "ForgotPasswordForm",
+    "ResetPasswordForm",
 ]

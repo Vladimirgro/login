@@ -4,7 +4,14 @@ import pandas as pd
 
 def display_sample(df: pd.DataFrame, num_rows: int = 15):
     """Muestra una muestra del resultado en la consola."""
-    cols = ["ID", "FEC_IDE_CASO", "FEC_CAP", "NOTIFICA_24HR_DIAS", "ESTATUS", "INST_NOT"]
+    cols = [
+        "ID",
+        "FEC_IDE_CASO",
+        "FEC_CAP",
+        "NOTIFICA_24HRS",
+        "ESTATUS",
+        "INST_NOT",
+    ]
     available_cols = [c for c in cols if c in df.columns]
 
     print(f"\n--- MUESTRA DE RESULTADOS ({num_rows} registros) ---")

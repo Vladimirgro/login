@@ -2,8 +2,8 @@ from app.extensions import db
 from app.models.usuario import Usuario
 from app.models.rol import Rol
 
-class UserService:
 
+class UserService:
     @staticmethod
     def get_all_users():
         return Usuario.query.order_by(Usuario.fecha_creacion.desc()).all()
@@ -13,13 +13,22 @@ class UserService:
         return db.session.get(Usuario, user_id)
 
     @staticmethod
-    def create_user(username, nombre, apellidos, email, password, activo=True, role_ids=None, permission_ids=None):
+    def create_user(
+        username,
+        nombre,
+        apellidos,
+        email,
+        password,
+        activo=True,
+        role_ids=None,
+        permission_ids=None,
+    ):
         user = Usuario(
             username=username.strip(),
             nombre=nombre.strip(),
             apellidos=apellidos.strip(),
             email=email.strip().lower(),
-            activo=activo
+            activo=activo,
         )
         user.set_password(password)
         db.session.add(user)
@@ -30,6 +39,7 @@ class UserService:
 
         if permission_ids:
             from app.models.permiso import Permiso
+
             permisos = Permiso.query.filter(Permiso.id.in_(permission_ids)).all()
             user.permisos = permisos
 
@@ -37,7 +47,16 @@ class UserService:
         return user
 
     @staticmethod
-    def update_user(user, nombre, apellidos, email, activo, role_ids=None, permission_ids=None, new_password=None):
+    def update_user(
+        user,
+        nombre,
+        apellidos,
+        email,
+        activo,
+        role_ids=None,
+        permission_ids=None,
+        new_password=None,
+    ):
         db.session.add(user)
         user.nombre = nombre.strip()
         user.apellidos = apellidos.strip()
@@ -55,6 +74,7 @@ class UserService:
 
         if permission_ids is not None:
             from app.models.permiso import Permiso
+
             permisos = Permiso.query.filter(Permiso.id.in_(permission_ids)).all()
             user.permisos = permisos
         else:
@@ -62,10 +82,6 @@ class UserService:
 
         db.session.commit()
         return user
-
-
-
-
 
     @staticmethod
     def toggle_user_status(user):

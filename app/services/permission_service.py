@@ -2,11 +2,13 @@ from collections import defaultdict
 from app.extensions import db
 from app.models.permiso import Permiso
 
-class PermissionService:
 
+class PermissionService:
     @staticmethod
     def get_all_permissions():
-        return Permiso.query.order_by(Permiso.categoria.asc(), Permiso.nombre.asc()).all()
+        return Permiso.query.order_by(
+            Permiso.categoria.asc(), Permiso.nombre.asc()
+        ).all()
 
     @staticmethod
     def get_permissions_grouped_by_category():
@@ -23,7 +25,7 @@ class PermissionService:
     @staticmethod
     def create_permission(nombre, descripcion, categoria):
         cat_clean = categoria.strip()
-        if cat_clean.upper() in ['IAAS', 'MMEG']:
+        if cat_clean.upper() in ["IAAS", "MMEG", "EDAS"]:
             cat_final = cat_clean.upper()
         else:
             cat_final = cat_clean.capitalize()
@@ -31,7 +33,7 @@ class PermissionService:
         permiso = Permiso(
             nombre=nombre.strip().lower(),
             descripcion=descripcion.strip() if descripcion else None,
-            categoria=cat_final
+            categoria=cat_final,
         )
         db.session.add(permiso)
         db.session.commit()

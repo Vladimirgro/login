@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio OLAP · Módulo EDAS{% endblock %}
+{% block page_title %}EDAS · Vigilancia OLAP{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/edas.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="edas-scope">
+  {% include "edas/_subnav.html" %}
+
+  <div style="margin-bottom: 1.5rem;">
+    <h1 style="font-size: 1.65rem; font-weight: 800; color: #fff; margin-bottom: 0.35rem;">
+      Consultas de Casos de Nuevas Enfermedades (EDAS)
+    </h1>
+    <p style="color: var(--text-secondary); font-size: 0.95rem;">
+      Conexión OLAP (<code>{{ olap_config.provider }}</code>) para ejecutar consultas MDX, visualizar informes y canales endémicos en HTML y exportar reportes formateados a Excel y PDF.
+    </p>
+  </div>
+
+  <section class="card" style="margin-bottom: 1.5rem;">
+    <div class="edas-card-header">
+      <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin: 0;">
+        <i class="fa-solid fa-server me-2" style="color: #fda4af;"></i> Estado de conexión OLAP
+      </h2>
+      <button type="button" id="btn-test-olap" class="btn btn-edas-primary">
+        <i class="fa-solid fa-plug-circle-check me-1"></i> Probar conexión
+      </button>
+    </div>
+    <dl class="edas-meta-grid">
+      <div class="edas-meta-item">
+        <dt>Proveedor</dt>
+        <dd><code>{{ olap_config.provider }}</code></dd>
+      </div>
+      <div class="edas-meta-item">
+        <dt>Servidor (Data Source)</dt>
+        <dd><code>{{ olap_config.server }}</code></dd>
+      </div>
+      <div class="edas-meta-item">
+        <dt>Catálogo</dt>
+        <dd><code>{{ olap_config.catalog }}</code></dd>
+      </div>
+    </dl>
+    <div id="olap-test-result" class="edas-status-box" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem;">
+      <i class="fa-solid fa-bolt me-2" style="color: #fbbf24;"></i> Accesos rápidos
+    </h2>
+    <p style="color: var(--text-secondary); font-size: 0.88rem;">
+      Selecciona un reporte o consulta predefinida sobre el cubo epidemiológico.
+    </p>
+
+    <div class="edas-cards-grid">
+      {% for item in predefined_queries %}
+        <article class="edas-mini-card">
+          <div>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.description }}</p>
+          </div>
+          <div class="edas-actions">
+            {% if item.custom_view_endpoint %}
+              <a class="btn btn-edas-primary" href="{{ url_for(item.custom_view_endpoint) }}">
+                <i class="fa-solid fa-chart-area me-1"></i> Ver informe
+              </a>
+            {% else %}
+              <a class="btn btn-secondary" href="{{ url_for('edas.query_explorer', preset=item.key) }}">
+                <i class="fa-solid fa-database me-1"></i> Ver consulta
+              </a>
+            {% endif %}
+            {% if puedes('edas.exportar') %}
+              <a class="btn btn-edas-success" href="{{ url_for(item.custom_excel_endpoint or 'edas.download_predefined_report', **({} if item.custom_excel_endpoint else {'report_key': item.key})) }}">
+                <i class="fa-solid fa-file-excel me-1"></i> Descargar Excel
+              </a>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const testBtn = document.getElementById("btn-test-olap");
+    const resultBox = document.getElementById("olap-test-result");
+
+    if (testBtn) {
+      testBtn.addEventListener("click", async () => {
+        testBtn.disabled = true;
+        resultBox.hidden = false;
+        resultBox.className = "edas-status-box";
+        resultBox.textContent = "Probando conexión con el servidor OLAP...";
+
+        try {
+          const response = await fetch("{{ url_for('edas.test_olap_connection') }}", {
+            method: "POST",
+            headers: {
+              "X-CSRFToken": "{{ csrf_token() }}"
+            }
+          });
+          const data = await response.json();
+          resultBox.textContent = data.message;
+          resultBox.className = data.ok ? "edas-status-box edas-status-ok" : "edas-status-box edas-status-error";
+        } catch (err) {
+          resultBox.textContent = "No se pudo contactar el endpoint de prueba.";
+          resultBox.className = "edas-status-box edas-status-error";
+        } finally {
+          testBtn.disabled = false;
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

@@ -1,27 +1,26 @@
 # src/analysis/charts.py
 
-import os
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
+from openpyxl.chart import BarChart, PieChart, LineChart, Reference
+from openpyxl.chart.label import DataLabelList
 
 
 def crear_grafica(
+    ws,
     tabla,
     columna_dimension,
     columna_valores,
     titulo,
     tipo="barras",
     mostrar=None,
-    carpeta_salida="data/charts"
+    posicion="F2",
 ):
     """
-    Genera gráficas automáticamente a partir
-    de una tabla de frecuencia.
+    Genera gráficas nativas en Excel usando openpyxl.
 
     Parámetros:
     ----------
-    tabla : DataFrame
+    ws : Worksheet (openpyxl)
+    tabla : DataFrame (pandas)
     columna_dimension : str
     columna_valores : str
     titulo : str
@@ -30,405 +29,192 @@ def crear_grafica(
         - barras_horizontal
         - pastel
         - linea
-    carpeta_salida : str
-
-    Retorna:
-    -------
-    ruta_imagen : str
+        - piramide_poblacional
+    mostrar : str
+        - porcentaje
+        - valor
+    posicion : str
+        Celda en la hoja de Excel donde se ubica la gráfica (por defecto "F2")
     """
 
-    # Crear carpeta si no existe
-    os.makedirs(carpeta_salida, exist_ok=True)
+    if tabla is None or tabla.empty:
+        return
 
-    # Eliminar fila TOTAL si existe
-    tabla = tabla[
-        tabla[columna_dimension] != "TOTAL"
-    ].copy()
+    # Leer encabezados de la fila 2 del worksheet
+    headers = [cell.value for cell in ws[2]]
 
+    # La primera fila de datos es la fila 3
+    min_row = 3
 
-    # =========================
-    # COLORES
-    # =========================
+    # Determinar si la última fila es 'TOTAL'
+    total_filas = len(tabla)
 
-    COLOR_PRINCIPAL = (
-        105 / 255,
-        25 / 255,
-        49 / 255
+    ultima_categoria = (
+        str(tabla[columna_dimension].iloc[-1]).upper()
+        if (columna_dimension in tabla.columns and len(tabla) > 0)
+        else ""
     )
 
-    COLOR_SECUNDARIO = (
-        221 / 255,
-        201 / 255,
-        163 / 255
-    )
+    if ultima_categoria == "TOTAL":
+        max_row = total_filas + 1  # Excluir la fila TOTAL
+    else:
+        max_row = total_filas + 2
 
-    COLOR_TERCIARIO = (
-        152 / 255,
-        152 / 255,
-        154 / 255
-    )
+    # Si no hay filas de datos para graficar
+    if max_row < min_row:
+        return
 
-    COLORES_PASTEL = [
-        COLOR_PRINCIPAL,
-        COLOR_SECUNDARIO,
-        COLOR_TERCIARIO
-    ]
+    # Buscar índice de columna dimensión (1-indexed para openpyxl)
+    if columna_dimension in headers:
+        col_dim_idx = headers.index(columna_dimension) + 1
+    else:
+        col_dim_idx = 1
 
-    # Datos
-    etiquetas = tabla[columna_dimension]
-    valores = tabla[columna_valores]
+    # Colores corporativos (hexadecimal)
+    COLOR_PRINCIPAL = "691C31"
+    COLOR_SECUNDARIO = "DDC9A3"
+    COLOR_TERCIARIO = "98989A"
 
-    if tabla.empty or len(valores) == 0:
-
-        return None
-
-
-    # Crear figura
-    plt.figure(figsize=(10, 6))
+    # Determinar columna de valores
+    if mostrar == "porcentaje" and "PORCENTAJE" in headers:
+        col_val_idx = headers.index("PORCENTAJE") + 1
+    elif columna_valores in headers:
+        col_val_idx = headers.index(columna_valores) + 1
+    else:
+        col_val_idx = 2
 
     # =========================
-    # BARRAS
+    # BARRAS VERTICALES
     # =========================
     if tipo == "barras":
+        chart = BarChart()
+        chart.type = "col"
+        chart.style = 10
+        chart.title = titulo
+        chart.y_axis.title = (
+            "PORCENTAJE"
+            if (mostrar == "porcentaje" and "PORCENTAJE" in headers)
+            else columna_valores
+        )
+        chart.x_axis.title = columna_dimension
+        chart.legend = None
 
-        barras = plt.bar(
-            etiquetas,
-            valores,
-            color=COLOR_PRINCIPAL)
-        
-        # Total
-        total = valores.sum()
+        data = Reference(ws, min_col=col_val_idx, min_row=2, max_row=max_row)
+        cats = Reference(ws, min_col=col_dim_idx, min_row=min_row, max_row=max_row)
+        chart.add_data(data, titles_from_data=True)
+        chart.set_categories(cats)
 
-        # Mostrar porcentajes
-        for barra in barras:
+        chart.dataLabels = DataLabelList()
+        chart.dataLabels.showVal = True
 
-            altura = barra.get_height()
-
-            # ==========================
-            # TEXTO A MOSTRAR
-            # ==========================
-            if mostrar == "porcentaje":
-
-                valor_texto = (
-                    f"{(altura / total * 100):.1f}%"
-                )
-
-            else:
-
-                valor_texto = f"{int(altura)}"
-
-            # ==========================
-            # INSERTAR TEXTO
-            # ==========================
-            plt.text(
-                barra.get_x() + barra.get_width() / 2,
-                altura,
-                valor_texto,
-                ha="center",
-                va="bottom",
-                fontsize=9
-            )
-
-        # Espacio superior
-        plt.ylim(0, max(valores) * 1.15)
-
-        plt.xticks(rotation=0, ha="center")
-
-        plt.ylabel(columna_valores)        
-        
-        # Sin grid
-        plt.grid(False)
-
-        # Obtener eje
-        ax = plt.gca()
-        # Quitar bordes
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.spines["left"].set_visible(False)
-       
-        # Fondo transparente
-        fig = plt.gcf()
-
-        fig.patch.set_alpha(0)
-
-        ax.set_facecolor("none")
+        for s in chart.series:
+            s.graphicalProperties.solidFill = COLOR_PRINCIPAL
 
     # =========================
     # BARRAS HORIZONTALES
     # =========================
     elif tipo == "barras_horizontal":
+        chart = BarChart()
+        chart.type = "bar"
+        chart.style = 10
+        chart.title = titulo
+        chart.x_axis.title = (
+            "PORCENTAJE"
+            if (mostrar == "porcentaje" and "PORCENTAJE" in headers)
+            else columna_valores
+        )
+        chart.y_axis.title = columna_dimension
+        chart.legend = None
 
-        barras_horizontal = plt.barh(
-            etiquetas,
-            valores,
-            color=COLOR_PRINCIPAL)        
-        
-        total = valores.sum()
+        data = Reference(ws, min_col=col_val_idx, min_row=2, max_row=max_row)
+        cats = Reference(ws, min_col=col_dim_idx, min_row=min_row, max_row=max_row)
+        chart.add_data(data, titles_from_data=True)
+        chart.set_categories(cats)
 
-        # Mostrar valores
-        for barra in barras_horizontal:
+        chart.dataLabels = DataLabelList()
+        chart.dataLabels.showVal = True
 
-            ancho = barra.get_width()
-
-            # ==========================
-            # TEXTO A MOSTRAR
-            # ==========================
-            if mostrar == "porcentaje":
-
-                valor_texto = (
-                    f"{(ancho / total * 100):.1f}%"
-                )
-
-            else:
-
-                valor_texto = f"{int(ancho)}"
-
-            plt.text(
-                ancho,
-                barra.get_y() + barra.get_height() / 2,
-                valor_texto,
-                va="center",
-                fontsize=9
-            )
-
-        # Espacio lateral
-        plt.xlim(0, max(valores) * 1.15)
-
-        plt.xlabel(columna_valores)
-
-        plt.grid(axis="x", alpha=0.3)
-        
-        # Sin grid
-        plt.grid(False)
-
-        # Quitar bordes
-        ax = plt.gca()
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.spines["left"].set_visible(False)
-
-
-        # Fondo transparente
-        fig = plt.gcf()
-
-        fig.patch.set_alpha(0)
-
-        ax.set_facecolor("none")
+        for s in chart.series:
+            s.graphicalProperties.solidFill = COLOR_PRINCIPAL
 
     # =========================
     # PASTEL
     # =========================
     elif tipo == "pastel":
+        chart = PieChart()
+        chart.title = titulo
 
-        plt.pie(
-            valores,
-            labels=etiquetas,
-            autopct="%1.1f%%",
-            colors=COLORES_PASTEL
-        )
+        data = Reference(ws, min_col=col_val_idx, min_row=2, max_row=max_row)
+        cats = Reference(ws, min_col=col_dim_idx, min_row=min_row, max_row=max_row)
+        chart.add_data(data, titles_from_data=True)
+        chart.set_categories(cats)
+
+        chart.dataLabels = DataLabelList()
+        chart.dataLabels.showPercent = True
+        chart.dataLabels.showVal = False
 
     # =========================
     # LÍNEA
     # =========================
     elif tipo == "linea":
+        chart = LineChart()
+        chart.title = titulo
+        chart.style = 13
+        chart.y_axis.title = columna_valores
+        chart.x_axis.title = columna_dimension
+        chart.legend = None
 
-        plt.plot(
-            etiquetas,
-            valores,
-            marker="o",
-            color=COLOR_PRINCIPAL
-        )
+        data = Reference(ws, min_col=col_val_idx, min_row=2, max_row=max_row)
+        cats = Reference(ws, min_col=col_dim_idx, min_row=min_row, max_row=max_row)
+        chart.add_data(data, titles_from_data=True)
+        chart.set_categories(cats)
 
-        plt.xticks(rotation=45, ha="right")
+        chart.dataLabels = DataLabelList()
+        chart.dataLabels.showVal = True
 
-        plt.ylabel(columna_valores)
+        for s in chart.series:
+            s.graphicalProperties.line.solidFill = COLOR_PRINCIPAL
 
     # =========================
-    # PIRÁMIDE POBLACIONAL
+    # PIRÁMIDE POBLACIONAL / PIVOTE
     # =========================
     elif tipo == "piramide_poblacional":
+        chart = BarChart()
+        chart.type = "bar"
+        chart.grouping = "clustered"
+        chart.title = titulo
+        chart.x_axis.title = "Casos"
+        chart.y_axis.title = columna_dimension
 
-        # Eliminar fila TOTAL
-        tabla = tabla[
-            tabla[columna_dimension] != "TOTAL"
-        ].copy()
+        min_data_col = 2
+        if "TOTAL" in headers:
+            max_data_col = headers.index("TOTAL")
+        else:
+            max_data_col = len(headers)
 
-        # Detectar columnas sexo
-        columnas_numericas = [
-            col for col in tabla.columns
-            if col not in [
-                columna_dimension,
-                "TOTAL"
-            ]
-        ]
+        if max_data_col < min_data_col:
+            max_data_col = min_data_col
 
-        # Validar al menos 2 columnas
-        if len(columnas_numericas) < 2:
-
-            return None
-
-            # raise ValueError(
-            #     "La pirámide requiere mínimo 2 columnas numéricas"
-            # )
-
-        # Tomar primeras 2 columnas
-        col_izquierda = columnas_numericas[0]
-        col_derecha = columnas_numericas[1]
-
-        # Valores
-        izquierda = (
-            tabla[col_izquierda] * -1
+        data = Reference(
+            ws, min_col=min_data_col, min_row=2, max_col=max_data_col, max_row=max_row
         )
+        cats = Reference(ws, min_col=col_dim_idx, min_row=min_row, max_row=max_row)
+        chart.add_data(data, titles_from_data=True)
+        chart.set_categories(cats)
 
-        derecha = tabla[col_derecha]
+        chart.dataLabels = DataLabelList()
+        chart.dataLabels.showVal = True
 
-        y = range(len(tabla))
-
-        # =========================
-        # BARRAS
-        # =========================
-        plt.barh(
-            y,
-            izquierda,
-            color=COLOR_PRINCIPAL,
-            label=col_izquierda
-        )
-
-        plt.barh(
-            y,
-            derecha,
-            color=COLOR_SECUNDARIO,
-            label=col_derecha
-        )
-
-        # =========================
-        # ETIQUETAS EJE Y
-        # =========================
-        plt.yticks(
-            y,
-            tabla[columna_dimension]
-        )
-
-        # =========================
-        # VALORES ABSOLUTOS
-        # =========================
-        ax = plt.gca()
-
-        ticks = ax.get_xticks()
-        #LIENA AGREGADA
-        ax.set_xticks(ticks)
-
-        ax.set_xticklabels(
-            [abs(int(tick)) for tick in ticks]
-        )
-
-        # =========================
-        # LÍNEA CENTRAL
-        # =========================
-        plt.axvline(
-            x=0,
-            color="black",
-            linewidth=1
-        )
-
-        # =========================
-        # PORCENTAJES
-        # =========================
-        total = (
-            tabla[col_izquierda].sum() +
-            tabla[col_derecha].sum()
-        )
-
-        # Etiquetas izquierda
-        for i, valor in enumerate(izquierda):
-
-            porcentaje = (
-                abs(valor) / total * 100
-            )
-
-            plt.text(
-                valor - 0.3,
-                i,
-                f"{porcentaje:.1f}%",
-                va="center",
-                ha="right",
-                fontsize=8
-            )
-
-        # Etiquetas derecha
-        for i, valor in enumerate(derecha):
-
-            porcentaje = (
-                valor / total * 100
-            )
-
-            plt.text(
-                valor + 0.3,
-                i,
-                f"{porcentaje:.1f}%",
-                va="center",
-                fontsize=8
-            )
-
-        # =========================
-        # ESTILO
-        # =========================
-        plt.legend()
-
-        plt.grid(False)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.spines["left"].set_visible(False)
-        ax.spines["bottom"].set_visible(False)
+        colores = [COLOR_PRINCIPAL, COLOR_SECUNDARIO, COLOR_TERCIARIO]
+        for i, s in enumerate(chart.series):
+            s.graphicalProperties.solidFill = colores[i % len(colores)]
 
     else:
-        raise ValueError(
-            f"Tipo de gráfica no soportado: {tipo}"
-        )
+        raise ValueError(f"Tipo de gráfica no soportado: {tipo}")
 
-    # Título
-    #plt.title(titulo)
+    # Dimensiones de la gráfica en Excel
+    chart.width = 16
+    chart.height = 10
 
-    # Ajustar layout
-    plt.tight_layout()
-    
-    # Quitar bordes
-    ax = plt.gca()
-
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_visible(False)
-
-    # Fondo transparente
-    fig = plt.gcf()
-
-    fig.patch.set_alpha(0)
-
-    ax.set_facecolor("none")        
-
-    # Nombre archivo seguro
-    nombre_archivo = (
-        titulo
-        .replace(" ", "_")
-        .replace("/", "_")
-        .upper()
-    )
-
-    ruta_imagen = (
-        f"{carpeta_salida}/{nombre_archivo}.png"
-    )
-
-    # Guardar
-    plt.savefig(
-        ruta_imagen,
-        dpi=300,
-        bbox_inches="tight",
-        transparent=True
-    )
-
-    # Cerrar figura
-    plt.close()
-
-    return ruta_imagen
+    # Agregar la gráfica a la hoja de Excel
+    ws.add_chart(chart, posicion)

@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}EDAS por Institución · Jurisdicción {{ filters.jurisdiccion_display }}{% endblock %}
+{% block page_title %}Informe EDAS · Jurisdicción {{ filters.jurisdiccion_display }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/edas.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="edas-scope">
+  {% include "edas/_subnav.html" %}
+
+  <section class="card edas-report-banner" style="margin-bottom: 1.5rem;">
+    <div class="edas-report-banner-inner">
+      {% if logo_url %}
+        <img src="{{ logo_url }}" alt="Logo institucional" class="edas-report-logo">
+      {% endif %}
+      <div class="edas-report-headings">
+        <h1>Subdirección de Epidemiología</h1>
+        <h2>Enfermedades Diarreicas Agudas por institución</h2>
+        <p>Jurisdicción {{ filters.jurisdiccion_display }}, {{ filters.anio_base }}-{{ filters.anio_comparado }}, Hasta semana epidemiológica No. {{ filters.semana_fin }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom: 1.5rem;">
+    <form method="get" action="{{ url_for('edas.edas_tula_html') }}" class="edas-filter-form">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="jurisdiccion">Jurisdicción ({{ filters.entidad }})</label>
+        <select id="jurisdiccion" name="jurisdiccion" class="form-control">
+          {% for jur in jurisdictions %}
+            <option value="{{ jur }}" {% if jur == filters.jurisdiccion %}selected{% endif %}>{{ jur }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="semana">Semana acumulada (01 hasta)</label>
+        <select id="semana" name="semana" class="form-control">
+          {% for w in weeks %}
+            <option value="{{ w }}" {% if w == filters.semana_fin %}selected{% endif %}>Semana {{ "%02d"|format(w) }} (Acum. 01-{{ "%02d"|format(w) }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="anio_base">Año base</label>
+        <select id="anio_base" name="anio_base" class="form-control">
+          {% for y in years %}
+            <option value="{{ y }}" {% if y == filters.anio_base %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="anio_comparado">Año comparado</label>
+        <select id="anio_comparado" name="anio_comparado" class="form-control">
+          {% for y in years %}
+            <option value="{{ y }}" {% if y == filters.anio_comparado %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="edas-filter-actions">
+        <button type="submit" class="btn btn-edas-primary">
+          <i class="fa-solid fa-rotate me-1"></i> Actualizar informe
+        </button>
+        {% if puedes('edas.exportar') %}
+          <a class="btn btn-edas-success" href="{{ excel_url }}">
+            <i class="fa-solid fa-file-excel me-1"></i> Descargar Excel (.xlsx)
+          </a>
+          <a class="btn btn-edas-pdf" href="{{ pdf_url }}">
+            <i class="fa-solid fa-file-pdf me-1"></i> Descargar PDF (.pdf)
+          </a>
+          <a class="btn btn-edas-pdf-all" id="btn-pdf-all" href="{{ pdf_all_url }}" title="Genera un archivo ZIP con un PDF individual para cada una de las {{ jurisdictions|length }} jurisdicciones">
+            <i class="fa-solid fa-file-zipper me-1"></i> Todas las jurisdicciones (PDF .zip)
+          </a>
+        {% endif %}
+        {% if endemic_charts %}
+          <a class="btn btn-secondary" href="#canales-endemicos">
+            <i class="fa-solid fa-chart-area me-1"></i> Ver canales endémicos
+          </a>
+        {% endif %}
+      </div>
+
+      <div id="bulk-pdf-status" class="edas-bulk-status" hidden>
+        <i class="fa-solid fa-spinner fa-spin me-1"></i> Generando los {{ jurisdictions|length }} informes en PDF (tablas + canales endémicos)... La descarga comenzará en unos segundos.
+      </div>
+    </form>
+  </section>
+
+  {% if error %}
+    <div class="edas-status-box edas-status-error" style="margin-bottom: 1.5rem;">
+      <i class="fa-solid fa-circle-exclamation me-1"></i> {{ error }}
+    </div>
+  {% else %}
+    <section class="edas-kpi-grid">
+      <div class="edas-kpi-card">
+        <span class="edas-kpi-label">Total {{ summary.col_base }}</span>
+        <strong class="edas-kpi-value">{{ "{:,}".format(summary.total_base) }}</strong>
+      </div>
+      <div class="edas-kpi-card">
+        <span class="edas-kpi-label">Total {{ summary.col_comp }}</span>
+        <strong class="edas-kpi-value">{{ "{:,}".format(summary.total_comp) }}</strong>
+      </div>
+      <div class="edas-kpi-card">
+        <span class="edas-kpi-label">{{ summary.col_var }}</span>
+        <strong class="edas-kpi-value {% if summary.total_var is not none and summary.total_var > 0 %}var-up{% elif summary.total_var is not none and summary.total_var < 0 %}var-down{% endif %}">
+          {% if summary.total_var is not none %}
+            {{ "{:+.2%}".format(summary.total_var) }}
+          {% else %}
+            —
+          {% endif %}
+        </strong>
+      </div>
+      <div class="edas-kpi-card">
+        <span class="edas-kpi-label">Instituciones / Unidades</span>
+        <strong class="edas-kpi-value">{{ summary.institution_count }} / {{ "{:,}".format(summary.row_count) }}</strong>
+      </div>
+    </section>
+
+    {% if institution_groups %}
+      {% for group in institution_groups %}
+        <section class="card" style="margin-bottom: 1.5rem;">
+          <div class="edas-institution-header">
+            <h3>Institución: {{ group.display_name }}</h3>
+            <span class="badge badge-primary">{{ group.row_count }} unidades</span>
+          </div>
+
+          <div class="edas-table-wrap">
+            <table class="edas-data-table">
+              <thead>
+                <tr>
+                  <th>Municipio</th>
+                  <th>Unidad médica</th>
+                  <th class="num">{{ summary.col_base }}</th>
+                  <th class="num">{{ summary.col_comp }}</th>
+                  <th class="num">{{ summary.col_var }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for muni in group.municipalities %}
+                  {% for row in muni.rows %}
+                    {% set v = row[summary.col_var] %}
+                    <tr>
+                      <td>{{ row["Municipio"] }}</td>
+                      <td>{{ row["Unidad médica"] }}</td>
+                      <td class="num">{{ "{:,}".format(row[summary.col_base]) }}</td>
+                      <td class="num">{{ "{:,}".format(row[summary.col_comp]) }}</td>
+                      <td class="num {% if v is not none and v > 0 %}var-up{% elif v is not none and v < 0 %}var-down{% endif %}">
+                        {% if v is not none %}
+                          {{ "{:+.2%}".format(v) }}
+                        {% else %}
+                          —
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                  <tr class="muni-subtotal-row">
+                    <td colspan="2">Subtotal {{ muni.name }}</td>
+                    <td class="num">{{ "{:,}".format(muni.total_base) }}</td>
+                    <td class="num">{{ "{:,}".format(muni.total_comp) }}</td>
+                    <td class="num {% if muni.total_var is not none and muni.total_var > 0 %}var-up{% elif muni.total_var is not none and muni.total_var < 0 %}var-down{% endif %}">
+                      {% if muni.total_var is not none %}
+                        {{ "{:+.2%}".format(muni.total_var) }}
+                      {% else %}
+                        —
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr class="subtotal-row">
+                  <td colspan="2">Total {{ group.display_name }}</td>
+                  <td class="num">{{ "{:,}".format(group.total_base) }}</td>
+                  <td class="num">{{ "{:,}".format(group.total_comp) }}</td>
+                  <td class="num {% if group.total_var is not none and group.total_var > 0 %}var-up{% elif group.total_var is not none and group.total_var < 0 %}var-down{% endif %}">
+                    {% if group.total_var is not none %}
+                      {{ "{:+.2%}".format(group.total_var) }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+      {% endfor %}
+
+      <section class="card edas-grand-total-card" style="margin-bottom: 1.5rem;">
+        <div class="edas-table-wrap">
+          <table class="edas-data-table edas-grand-total-table">
+            <tbody>
+              <tr class="grand-total-row">
+                <td>TOTAL GENERAL (Jurisdicción {{ filters.jurisdiccion_display }} · Semanas 01-{{ "%02d"|format(filters.semana_fin) }})</td>
+                <td class="num">{{ summary.col_base }}: {{ "{:,}".format(summary.total_base) }}</td>
+                <td class="num">{{ summary.col_comp }}: {{ "{:,}".format(summary.total_comp) }}</td>
+                <td class="num">
+                  {{ summary.col_var }}:
+                  {% if summary.total_var is not none %}
+                    {{ "{:+.2%}".format(summary.total_var) }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% else %}
+      <section class="card" style="margin-bottom: 1.5rem;">
+        <p style="color: var(--text-secondary);">No se encontraron registros para los filtros seleccionados.</p>
+      </section>
+    {% endif %}
+
+    {% if endemic_charts %}
+      <section id="canales-endemicos" class="card" style="margin-bottom: 1.5rem;">
+        <div class="edas-card-header">
+          <div>
+            <h2 style="font-size: 1.2rem; font-weight: 800; color: #fff; margin: 0 0 0.25rem;">
+              <i class="fa-solid fa-chart-area me-1" style="color: #fda4af;"></i> Canales Endémicos · Enfermedades Diarreicas Agudas
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 0.88rem; margin: 0;">
+              Corredor por cuartiles (Q1 Éxito, Q2 Seguridad, Q3 Alarma, &gt;Q3 Epidemia) sobre serie histórica de 7 años ·
+              Jurisdicción {{ filters.jurisdiccion_display }} (Hasta semana {{ "%02d"|format(filters.semana_fin) }})
+            </p>
+          </div>
+        </div>
+
+        <div class="edas-channels-stack">
+          {% for item in endemic_charts %}
+            {% set ch = item.channel %}
+            <article class="edas-channel-card {% if ch.is_general %}edas-channel-card-general{% endif %}">
+              <div class="edas-channel-card-header">
+                <div>
+                  <h3>{{ ch.title }}</h3>
+                  <span class="edas-channel-muted">
+                    Sem. {{ ch.current_week_stats.week }}:
+                    <strong>{{ "{:,}".format(ch.current_week_stats.cases) }} casos</strong>
+                    (Q1={{ ch.current_week_stats.q1 }}, Q2={{ ch.current_week_stats.q2 }}, Q3={{ ch.current_week_stats.q3 }})
+                  </span>
+                </div>
+                <span class="zone-badge zone-{{ ch.current_week_zone_key }}">{{ ch.current_week_zone }}</span>
+              </div>
+              <div id="chart-{{ ch.key }}" class="edas-channel-plot"></div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <script src="{{ url_for('edas.serve_plotly_js') }}"></script>
+      <script>
+        (function () {
+          const charts = {{ endemic_charts | map(attribute='spec') | list | tojson }};
+          const ids = {{ endemic_charts | map(attribute='channel.key') | list | tojson }};
+          const config = { responsive: true, displaylogo: false };
+
+          for (let i = 0; i < charts.length; i++) {
+            const el = document.getElementById("chart-" + ids[i]);
+            if (el && window.Plotly) {
+              Plotly.newPlot(el, charts[i].data, charts[i].layout, config);
+            }
+          }
+        })();
+      </script>
+    {% endif %}
+
+    <section class="card">
+      <details>
+        <summary style="cursor: pointer; font-weight: 600; color: #fda4af;">
+          <i class="fa-solid fa-code me-1"></i> Ver consultas MDX generadas
+        </summary>
+        <pre class="edas-code-block">{{ mdx_query }}</pre>
+        {% if canal_mdx %}
+          <pre class="edas-code-block" style="margin-top: 0.75rem;">{{ canal_mdx }}</pre>
+        {% endif %}
+      </details>
+    </section>
+
+    <script>
+      (function () {
+        const bulkBtn = document.getElementById("btn-pdf-all");
+        const statusBox = document.getElementById("bulk-pdf-status");
+        const selSemana = document.getElementById("semana");
+        const selBase = document.getElementById("anio_base");
+        const selComp = document.getElementById("anio_comparado");
+        const baseBulkUrl = "{{ url_for('edas.edas_all_jurisdictions_pdf') }}";
+
+        if (bulkBtn) {
+          const syncBulkUrl = () => {
+            const params = new URLSearchParams({
+              semana: selSemana ? selSemana.value : "{{ filters.semana_fin }}",
+              anio_base: selBase ? selBase.value : "{{ filters.anio_base }}",
+              anio_comparado: selComp ? selComp.value : "{{ filters.anio_comparado }}",
+            });
+            bulkBtn.href = baseBulkUrl + "?" + params.toString();
+          };
+
+          [selSemana, selBase, selComp].forEach((el) => {
+            if (el) el.addEventListener("change", syncBulkUrl);
+          });
+
+          bulkBtn.addEventListener("click", () => {
+            syncBulkUrl();
+            if (statusBox) statusBox.hidden = false;
+          });
+        }
+      })();
+    </script>
+  {% endif %}
+</div>
+{% endblock %}

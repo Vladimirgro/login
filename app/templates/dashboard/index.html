@@ -136,6 +136,16 @@
       </a>
       {% endif %}
 
+      {% if puedes('edas.ver') %}
+      <a href="{{ url_for('edas.index') }}" class="btn btn-secondary"
+        style="display: flex; flex-direction: column; align-items: flex-start; padding: 1.25rem; text-align: left; height: 100%;">
+        <span style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #fda4af;"><i
+            class="fa-solid fa-bacteria"></i></span>
+        <span style="font-weight: 700; font-size: 0.95rem;">Vigilancia EDAS</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">Informes y canales OLAP</span>
+      </a>
+      {% endif %}
+
 
 
 

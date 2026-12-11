@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Consultas MDX · Módulo EDAS{% endblock %}
+{% block page_title %}EDAS · Explorador de Consultas MDX{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/edas.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="edas-scope">
+  {% include "edas/_subnav.html" %}
+
+  <section class="card" style="margin-bottom: 1.5rem;">
+    <div class="edas-card-header">
+      <h1 style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 0;">
+        <i class="fa-solid fa-database me-2" style="color: #fda4af;"></i> Explorador de Consultas MDX
+      </h1>
+    </div>
+
+    <div class="edas-presets-bar">
+      <span style="color: var(--text-secondary); font-size: 0.85rem; font-weight: 600;">Plantillas:</span>
+      {% for item in queries %}
+        <a class="edas-chip {% if selected_key == item.key %}edas-chip-active{% endif %}"
+           href="{{ url_for('edas.query_explorer', preset=item.key) }}">
+          {{ item.title }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <form method="post" action="{{ url_for('edas.query_explorer') }}" id="mdx-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="mdx_query" class="form-label">Consulta MDX</label>
+      <textarea id="mdx_query" name="mdx_query" rows="9" class="edas-code-input" required>{{ mdx_query }}</textarea>
+
+      <div class="edas-actions" style="margin-top: 1rem;">
+        <button type="submit" class="btn btn-edas-primary">
+          <i class="fa-solid fa-play me-1"></i> Ejecutar consulta
+        </button>
+        {% if puedes('edas.exportar') %}
+          <button type="submit"
+                  formaction="{{ url_for('edas.export_mdx_to_excel') }}"
+                  class="btn btn-edas-success">
+            <i class="fa-solid fa-file-excel me-1"></i> Exportar resultado a Excel (.xlsx)
+          </button>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  {% if error %}
+    <div class="edas-status-box edas-status-error" style="margin-bottom: 1.5rem;">
+      <i class="fa-solid fa-circle-exclamation me-1"></i> {{ error }}
+    </div>
+  {% endif %}
+
+  {% if row_count is not none %}
+    <section class="card">
+      <div class="edas-card-header">
+        <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin: 0;">
+          Resultados ({{ row_count }} filas)
+        </h2>
+      </div>
+      {% if rows %}
+        <div class="edas-table-wrap">
+          <table class="edas-data-table">
+            <thead>
+              <tr>
+                {% for col in columns %}
+                  <th>{{ col }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  {% for col in columns %}
+                    <td>{{ row[col] }}</td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color: var(--text-secondary);">La consulta se ejecutó correctamente pero no devolvió registros.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

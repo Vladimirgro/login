@@ -1,0 +1,28 @@
+<div class="edas-subnav">
+  <a class="edas-subnav-brand" href="{{ url_for('edas.panel') }}">
+    <i class="fa-solid fa-bacteria"></i>
+    EDAS · Vigilancia OLAP
+  </a>
+  <nav class="edas-subnav-links" aria-label="Navegación EDAS">
+    <a class="edas-subnav-link {% if request.endpoint == 'edas.index' %}active{% endif %}"
+       href="{{ url_for('edas.index') }}">
+      <i class="fa-solid fa-house"></i> Módulo EDAS
+    </a>
+    <a class="edas-subnav-link {% if request.endpoint == 'edas.panel' %}active{% endif %}"
+       href="{{ url_for('edas.panel') }}">
+      <i class="fa-solid fa-plug"></i> Inicio OLAP
+    </a>
+    <a class="edas-subnav-link {% if request.endpoint == 'edas.edas_tula_html' %}active{% endif %}"
+       href="{{ url_for('edas.edas_tula_html') }}">
+      <i class="fa-solid fa-chart-area"></i> Informe EDAS
+    </a>
+    <a class="edas-subnav-link {% if request.endpoint == 'edas.query_explorer' %}active{% endif %}"
+       href="{{ url_for('edas.query_explorer') }}">
+      <i class="fa-solid fa-database"></i> Consultas MDX
+    </a>
+    <a class="edas-subnav-link {% if request.endpoint == 'edas.reports_catalog' %}active{% endif %}"
+       href="{{ url_for('edas.reports_catalog') }}">
+      <i class="fa-solid fa-file-excel"></i> Reportes Excel / PDF
+    </a>
+  </nav>
+</div>

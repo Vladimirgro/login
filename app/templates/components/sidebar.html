@@ -49,7 +49,7 @@
     </a>
     {% endif %}
 
-    {% if puedes('iaas.ver') or puedes('mmeg.ver') or puedes('plaguicidas.ver') %}
+    {% if puedes('iaas.ver') or puedes('mmeg.ver') or puedes('plaguicidas.ver') or puedes('edas.ver') %}
     <div class="nav-section-label">VIGILANCIA EPIDEMIOLÓGICA</div>
     {% endif %}
 
@@ -74,6 +74,14 @@
       class="nav-link {% if request.endpoint and request.endpoint.startswith('plaguicidas.') %}active{% endif %}">
       <span class="nav-icon"><i class="fa-solid fa-notes-medical"></i></span>
       <span class="nav-label">Plaguicidas</span>
+    </a>
+    {% endif %}
+
+    {% if puedes('edas.ver') %}
+    <a href="{{ url_for('edas.index') }}"
+      class="nav-link {% if request.endpoint and request.endpoint.startswith('edas.') %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-bacteria"></i></span>
+      <span class="nav-label">Vigilancia EDAS</span>
     </a>
     {% endif %}
 

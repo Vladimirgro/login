@@ -16,7 +16,9 @@ class CSVIngestion:
     def _find_raw_file(self) -> str:
         """Busca automáticamente el primer archivo CSV/XLSX en data/raw/ si no se especifica ruta."""
         raw_dir = os.path.join("data", "raw")
-        csv_files = glob.glob(os.path.join(raw_dir, "*.csv")) + glob.glob(os.path.join(raw_dir, "*.xlsx"))
+        csv_files = glob.glob(os.path.join(raw_dir, "*.csv")) + glob.glob(
+            os.path.join(raw_dir, "*.xlsx")
+        )
         if not csv_files:
             raise FileNotFoundError(f"No se encontraron archivos en '{raw_dir}'.")
         return csv_files[0]
@@ -33,15 +35,21 @@ class CSVIngestion:
                 logger.info(f"Archivo Excel '{self.file_path}' cargado exitosamente.")
                 return df
             except Exception as e:
-                raise ValueError(f"Error al leer el archivo Excel '{self.file_path}': {str(e)}")
+                raise ValueError(
+                    f"Error al leer el archivo Excel '{self.file_path}': {str(e)}"
+                )
 
         encodings = ["utf-8-sig", "utf-8", "latin-1", "cp1252"]
         for enc in encodings:
             try:
                 df = pd.read_csv(self.file_path, encoding=enc, dtype=str)
-                logger.info(f"Archivo CSV '{self.file_path}' cargado exitosamente con codificación '{enc}'.")
+                logger.info(
+                    f"Archivo CSV '{self.file_path}' cargado exitosamente con codificación '{enc}'."
+                )
                 return df
             except (UnicodeDecodeError, Exception):
                 continue
 
-        raise UnicodeDecodeError(f"No se pudo cargar '{self.file_path}' con las codificaciones estándar.")
+        raise UnicodeDecodeError(
+            f"No se pudo cargar '{self.file_path}' con las codificaciones estándar."
+        )
